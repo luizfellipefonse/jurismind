@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createSupabaseServer } from "@/lib/supabase/server";
+import ManualPixPayment from "@/components/manual-pix-payment";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,8 @@ export default async function SubscriptionPage() {
           </article>
         ))}
       </section>
+      <section className="libraryIntro"><p className="eyebrow">PAGAMENTO VIA PIX</p><h2>Ative seu Premium</h2><p>Pagamento único de R$ 15,00. O acesso é liberado após a conferência manual do recebimento na Caixa.</p></section>
+      <ManualPixPayment pixKey={process.env.CAIXA_PIX_KEY ?? ""} beneficiary={process.env.CAIXA_PIX_BENEFICIARY ?? ""} />
       {subscription && <p className="pendingNote">Acesso atual: {(subscription as any).plan?.name} · {subscription.status}</p>}
     </main>
   );
