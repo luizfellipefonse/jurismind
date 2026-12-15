@@ -22,7 +22,7 @@ export default function AuthForm({ mode }: Props) {
       setMessage("A conexão com o Supabase ainda não foi configurada. Siga docs/CONFIGURACAO-SUPABASE.md.");
       return;
     }
-    setBusy(true);
+    if (mode === "signup" && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{12,}$/.test(password)) {\n      setMessage("Use pelo menos 12 caracteres, com letra maiúscula, minúscula, número e símbolo.");\n      return;\n    }\n    setBusy(true);
     const result = mode === "login"
       ? await supabase.auth.signInWithPassword({ email, password })
       : await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: `${window.location.origin}/auth/callback` } });
@@ -42,7 +42,7 @@ export default function AuthForm({ mode }: Props) {
   return <form className="authForm" onSubmit={submit}>
     {mode === "signup" && <label>Nome completo<input autoComplete="name" value={name} onChange={e=>setName(e.target.value)} required /></label>}
     <label>E-mail<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required /></label>
-    <label>Senha<input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required /></label>
+    <label>Senha<input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "signup" ? 12 : 1} value={password} onChange={e=>setPassword(e.target.value)} required /></label>
     <button className="button primary" disabled={busy}>{busy ? "Aguarde..." : mode === "login" ? "Entrar" : "Criar conta"}</button>
     {message && <p className="formMessage" role="status">{message}</p>}
   </form>;
