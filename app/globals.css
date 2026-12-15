@@ -51,3 +51,15 @@
 .legalMethodGrid h3{font-size:22px;margin:0 0 5px}
 .legalMethodGrid p{font-size:12px;line-height:1.65;color:#777;margin:0}
 @media(max-width:700px){.legalHubGrid,.legalMethodGrid{grid-template-columns:1fr}.legalHubCard h2{font-size:28px}}
+
+/* Lesson typography and study actions */
+.lessonContent{white-space:normal;overflow-wrap:anywhere}
+.lessonContent h2{font:500 clamp(25px,3vw,34px) var(--serif);line-height:1.2;color:var(--ink);margin:34px 0 14px}
+.lessonContent h2:first-child{margin-top:0}
+.lessonContent h3{font:600 18px var(--sans);color:var(--wine);margin:24px 0 8px}
+.lessonContent p{margin:0 0 16px}
+.lessonContent ul,.lessonContent ol{padding-left:24px;margin:10px 0 22px}
+.lessonContent li{padding:4px 0 4px 5px}
+.lessonContent a{color:var(--wine);text-decoration:underline;overflow-wrap:anywhere}
+.lessonActions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:26px}
+.lessonActions .textLink{font-size:12px;font-weight:700;color:var(--wine)}
