@@ -5,9 +5,9 @@ import {createSupabaseServer} from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 function inline(text:string) {
-  const parts=text.split(/(https?:\\/\\/[^\\s]+|\\*\\*[^*]+\\*\\*)/g);
+  const parts=text.split(/(https?:\/\/[^\s]+|\*\*[^*]+\*\*)/g);
   return parts.map((part,index)=>{
-    if(/^https?:\\/\\//.test(part)){
+    if(/^https?:\/\//.test(part)){
       const clean=part.replace(/[),.;]+$/,"");
       return <a key={index} href={clean} target="_blank" rel="noopener noreferrer">{clean}</a>;
     }
@@ -17,13 +17,13 @@ function inline(text:string) {
 }
 
 function renderLesson(source:string) {
-  const blocks=source.split(/\\n{2,}/).map(x=>x.trim()).filter(Boolean);
+  const blocks=source.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);
   return blocks.map((block,index)=>{
-    const lines=block.split("\\n").map(x=>x.trim()).filter(Boolean);
+    const lines=block.split("\n").map(x=>x.trim()).filter(Boolean);
     if(lines.length===1&&lines[0].startsWith("## ")) return <h2 key={index}>{inline(lines[0].slice(3))}</h2>;
     if(lines.length===1&&lines[0].startsWith("### ")) return <h3 key={index}>{inline(lines[0].slice(4))}</h3>;
     if(lines.every(x=>x.startsWith("- "))) return <ul key={index}>{lines.map((line,i)=><li key={i}>{inline(line.slice(2))}</li>)}</ul>;
-    if(lines.every(x=>/^\\d+\\.\\s/.test(x))) return <ol key={index}>{lines.map((line,i)=><li key={i}>{inline(line.replace(/^\\d+\\.\\s/,""))}</li>)}</ol>;
+    if(lines.every(x=>/^\d+\.\s/.test(x))) return <ol key={index}>{lines.map((line,i)=><li key={i}>{inline(line.replace(/^\d+\.\s/,""))}</li>)}</ol>;
     return <p key={index}>{inline(lines.join(" "))}</p>;
   });
 }
