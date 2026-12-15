@@ -1,35 +1,33 @@
 # Configuração do Supabase — JURISMIND
 
-Esta etapa prepara a base de dados e as políticas de acesso. Ela não cria uma conta Supabase nem configura credenciais automaticamente.
+Projeto Supabase: `aeihivkdhqpmrekdubud`
+Project URL: `https://aeihivkdhqpmrekdubud.supabase.co`
 
-## 1. Criar o projeto
-1. Acesse https://supabase.com/ e entre/crie sua conta.
-2. Crie um projeto chamado `jurismind`.
-3. Escolha uma região próxima dos usuários (por exemplo, São Paulo, se disponível).
-4. Guarde a senha do banco em um gerenciador de senhas. Não a envie no chat.
+## 1. Banco de dados
+1. Abra o projeto Supabase.
+2. Entre em **SQL Editor**.
+3. Copie e execute integralmente `supabase/schema.sql`.
+4. Confirme no Table Editor que as tabelas e políticas foram criadas.
 
-## 2. Criar as tabelas
-1. Abra o projeto e entre em **SQL Editor**.
-2. Abra o arquivo `supabase/schema.sql` deste repositório.
-3. Copie todo o conteúdo e execute no SQL Editor.
-4. Confirme que as tabelas foram criadas em **Table Editor**.
+## 2. Variáveis de ambiente
+Configure no ambiente local e na hospedagem:
+- `NEXT_PUBLIC_SUPABASE_URL=https://aeihivkdhqpmrekdubud.supabase.co`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY=` (cole a publishable key do projeto)
 
-## 3. Configurar autenticação
-Em **Authentication → URL Configuration**:
-- Site URL: endereço público de produção do JURISMIND.
-- Redirect URLs: adicione também os endereços locais de desenvolvimento e produção.
+A publishable key é destinada ao cliente, mas deve ser gerenciada como configuração de ambiente. Nunca exponha senha do banco, tokens pessoais ou a chave secreta `service_role`.
 
-Em **Authentication → Providers**, habilite Email. Para produção, configure SMTP próprio antes de depender de confirmação e recuperação de senha.
+## 3. Autenticação
+Em **Authentication → URL Configuration**, configure:
+- Site URL: domínio de produção da aplicação.
+- Redirect URLs: `http://localhost:3000/auth/callback` e o domínio de produção seguido de `/auth/callback`.
 
-## 4. Variáveis de ambiente
-Na aplicação, configurar:
-- `NEXT_PUBLIC_SUPABASE_URL`: URL do projeto.
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: chave publicável (anon/publishable).
+Em **Authentication → Providers**, habilite Email. Configure SMTP próprio para entrega confiável de confirmação e recuperação de senha em produção.
 
-Nunca colocar `service_role`, senha do banco ou segredo privado em variáveis `NEXT_PUBLIC_*`, no GitHub ou no navegador.
+## 4. Deploy
+Importe o repositório GitHub na Vercel e adicione as duas variáveis de ambiente acima nos ambientes Production, Preview e Development. Faça um novo deploy após salvar.
 
-## 5. Próxima etapa
-Após criar o projeto, envie apenas a URL do projeto e a chave publicável (anon/publishable) se quiser que eu prepare a integração do frontend. Não envie senha do banco, service-role key ou tokens pessoais.
+## 5. Segurança
+O esquema habilita RLS e limita dados pessoais ao próprio usuário. Não promova contas a admin/editor por formulário público; atribua papéis apenas por procedimento administrativo confiável.
 
-## Segurança
-O esquema inicial ativa Row Level Security (RLS) nas tabelas e limita tentativas, favoritos, revisões e sessões ao próprio usuário. Atribuição de papéis editoriais deve ser feita por um administrador confiável, nunca pelo formulário público de cadastro.
+## 6. Estado
+O código possui os helpers de sessão e callback de confirmação. A integração só estará ativa após executar o SQL, configurar as variáveis e publicar a aplicação.
