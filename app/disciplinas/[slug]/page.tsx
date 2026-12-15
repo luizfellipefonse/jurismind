@@ -25,7 +25,8 @@ export default async function DisciplineDetailPage({ params }: { params: Promise
   const [{ data: topics, error }, { count: questionCount }, { data: lessons, error: lessonsError }, { data: paths, error: pathsError }] = await Promise.all([
     supabase.from("topics").select("id,title,description,sort_order").eq("subject_id", subject.id).order("sort_order"),
     supabase.from("questions").select("*", { count: "exact", head: true }).eq("subject_id", subject.id).eq("status", "published"),
-    supabase.from("lessons").select("id,title,summary,estimated_minutes,topic:topics(title)").eq("subject_id", subject.id).eq("status", "published").order("created_at"),\n    supabase.from("learning_paths").select("id,level_key,title,description,module_titles,learning_objectives,prerequisites,sequence").eq("subject_id", subject.id).eq("status", "published").order("sequence"),
+    supabase.from("lessons").select("id,title,summary,estimated_minutes,topic:topics(title)").eq("subject_id", subject.id).eq("status", "published").order("created_at"),
+    supabase.from("learning_paths").select("id,level_key,title,description,module_titles,learning_objectives,prerequisites,sequence").eq("subject_id", subject.id).eq("status", "published").order("sequence"),
   ]);
   if (error || lessonsError || pathsError) throw new Error("Não foi possível carregar o roteiro de estudos.");
 
