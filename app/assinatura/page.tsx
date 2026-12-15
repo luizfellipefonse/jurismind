@@ -55,7 +55,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
         <h2>Ative seu Premium</h2>
         <p>Pagamento único de R$ 15,00. O acesso é liberado após a conferência manual do recebimento na Caixa. Não há cobrança recorrente.</p>
       </section>
-      <ManualPixPayment pixKey={process.env.CAIXA_PIX_KEY ?? ""} beneficiary={process.env.CAIXA_PIX_BENEFICIARY ?? ""} />
+      <ManualPixPayment pixKey={process.env.CAIXA_PIX_KEY ?? ""} beneficiary="LUIZ FELLIPE FONSECA DOS SANTOS" />
       {subscription && <p className="pendingNote">Acesso atual: {(subscription as any).plan?.name} · {subscription.status}</p>}
     </main>
   );
