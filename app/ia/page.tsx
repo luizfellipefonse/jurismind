@@ -20,9 +20,7 @@ export default async function AiPage() {
       .or(`current_period_end.is.null,current_period_end.gt.${now}`).limit(1).maybeSingle();
     hasPremium = Boolean(subscription);
   }
-  const { count: aiUsed, error: usageError } = await s.from("ai_usage")
-    .select("id", { count: "exact", head: true }).eq("user_id", user.id);
-  if (usageError) throw new Error("Não foi possível carregar o limite de uso da IA.");
+  if (!hasPremium) redirect("/assinatura?recurso=ia");
 
   return (
     <main className="libraryPage">
@@ -35,7 +33,7 @@ export default async function AiPage() {
         <h1>JURISMIND AI.</h1>
         <p>Um tutor para organizar o raciocínio jurídico. Respostas de IA podem conter erros e devem ser conferidas nas fontes oficiais.</p>
       </section>
-      <AiTutor initialUsed={aiUsed ?? 0} isPremium={hasPremium} />
+      <AiTutor />
     </main>
   );
 }
