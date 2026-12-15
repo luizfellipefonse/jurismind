@@ -60,6 +60,17 @@ create table public.questions (
   updated_at timestamptz not null default now(),
   constraint official_question_has_source check (
     origin <> 'official' or (source_title is not null and source_url is not null)
+  ),
+  constraint questions_published_requires_reviewed_source check (
+    status <> 'published' or (
+      correct_answer is not null
+      and nullif(btrim(explanation), '') is not null
+      and nullif(btrim(legal_basis), '') is not null
+      and nullif(btrim(source_title), '') is not null
+      and source_url ~ '^https?://'
+      and reviewed_at is not null
+      and reviewed_by is not null
+    )
   )
 );
 
