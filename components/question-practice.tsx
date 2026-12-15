@@ -3,12 +3,43 @@
 import { useState } from "react";
 
 type Option = string | { id?: string; value?: string; text?: string; label?: string };
-type Question = { id: string; statement: string; options: Option[]; difficulty: number | null; topic: { title: string } | null };
+type Question = {
+  id: string;
+  statement: string;
+  options: Option[];
+  difficulty: number | null;
+  topic: { title: string } | null;
+  origin: "official" | "authorial" | "ai_generated";
+  source_title: string | null;
+  source_url: string | null;
+  exam_board: string | null;
+  exam_name: string | null;
+  exam_year: number | null;
+  reviewed_at: string | null;
+};
+
+type Feedback = {
+  correct: boolean;
+  explanation: string | null;
+  legalBasis: string | null;
+  origin: string | null;
+  sourceTitle: string | null;
+  sourceUrl: string | null;
+  examBoard: string | null;
+  examName: string | null;
+  examYear: number | null;
+};
+
+function originLabel(origin: string) {
+  if (origin === "official") return "QUESTÃO OFICIAL";
+  if (origin === "authorial") return "QUESTÃO AUTORAL FUNDAMENTADA";
+  return "CONTEÚDO GERADO POR IA — NÃO PUBLICAR SEM REVISÃO";
+}
 
 export default function QuestionPractice({ questions, subjectName }: { questions: Question[]; subjectName: string }) {
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
-  const [result, setResult] = useState<{ correct: boolean; explanation: string | null; legalBasis: string | null } | null>(null);
+  const [result, setResult] = useState<Feedback | null>(null);
   const [loading, setLoading] = useState(false);
   const [finished, setFinished] = useState(false);
   const [score, setScore] = useState(0);
@@ -43,7 +74,7 @@ export default function QuestionPractice({ questions, subjectName }: { questions
   return <section className="quizPanel">
     <div className="quizTop"><span>QUESTÃO {index + 1} DE {questions.length}</span><span>{question.topic?.title || subjectName}</span></div>
     <div className="quizProgress"><span style={{ width: ((index + 1) / questions.length * 100) + "%" }} /></div>
-    <p className="eyebrow">REVISÃO POR QUESTÕES</p>
+    <p className="eyebrow">{originLabel(question.origin)}</p>
     <h2>{question.statement}</h2>
     <div className="quizOptions">{options.map((option, i) => {
       const value = typeof option === "string" ? String.fromCharCode(65 + i) : String(option.id ?? option.value ?? String.fromCharCode(65 + i));
@@ -51,6 +82,13 @@ export default function QuestionPractice({ questions, subjectName }: { questions
       return <button type="button" key={value} disabled={!!result} className={"quizOption" + (answer === value ? " selected" : "")} onClick={() => setAnswer(value)}><b>{value}</b><span>{label}</span></button>;
     })}</div>
     {!result ? <button className="button primary" disabled={!answer || loading} onClick={submit}>{loading ? "Corrigindo..." : "Confirmar resposta"}</button> :
-      <div className={"quizFeedback " + (result.correct ? "isCorrect" : "isWrong")}><strong>{result.correct ? "Resposta correta." : "Resposta incorreta."}</strong>{result.explanation && <p>{result.explanation}</p>}{result.legalBasis && <small>Fundamento: {result.legalBasis}</small>}<button className="button primary" onClick={next}>{index + 1 === questions.length ? "Ver resultado" : "Próxima questão"}</button></div>}
+      <div className={"quizFeedback " + (result.correct ? "isCorrect" : "isWrong")}>
+        <strong>{result.correct ? "Resposta correta." : "Resposta incorreta."}</strong>
+        {result.explanation && <p>{result.explanation}</p>}
+        {result.legalBasis && <small>Fundamento: {result.legalBasis}</small>}
+        {result.sourceTitle && <p className="questionSource">Fonte: {result.sourceUrl ? <a href={result.sourceUrl} target="_blank" rel="noreferrer">{result.sourceTitle}</a> : result.sourceTitle}</p>}
+        {(result.examBoard || result.examName || result.examYear) && <small>Identificação: {[result.examBoard, result.examName, result.examYear].filter(Boolean).join(" · ")}</small>}
+        <button className="button primary" onClick={next}>{index + 1 === questions.length ? "Ver resultado" : "Próxima questão"}</button>
+      </div>}
   </section>;
 }
