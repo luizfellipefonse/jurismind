@@ -98,3 +98,59 @@
 .jurisprudenceCard p,.jurisprudenceCard li{color:#555;line-height:1.7}
 .jurisprudenceStatus{border-top:1px solid #eee;padding-top:14px;margin-top:16px}
 @media(max-width:850px){.learningLevelGrid{grid-template-columns:1fr}.legalToolsGrid{grid-template-columns:1fr}}
+
+
+/* Checkout Premium — JURISMIND */
+.paymentSection{max-width:1120px;margin:0 auto;padding:0 24px 76px}
+.paymentHeading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:0 0 25px}
+.paymentHeading h2{font-size:clamp(34px,4vw,48px);margin:8px 0 10px}
+.paymentHeading>div:first-child>p:last-child{font-size:13px;color:#777;margin:0}
+.paymentSecure{display:flex;align-items:center;gap:9px;white-space:nowrap;padding:10px 14px;border:1px solid #d9e5dc;background:#f5faf6;color:#356b48;font-size:10px;font-weight:700;letter-spacing:.4px}
+.paymentSecure span{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#356b48;color:#fff;font-size:12px}
+.paymentLayout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.55fr);background:#fff;border:1px solid #e4dfdb;box-shadow:0 18px 55px rgba(43,29,24,.07)}
+.paymentSummary{position:relative;overflow:hidden;background:linear-gradient(155deg,#741414 0%,#4b0d0d 100%);color:#fff;padding:clamp(26px,4vw,42px);display:flex;flex-direction:column}
+.paymentSummary:after{content:"";position:absolute;width:250px;height:250px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:-115px;top:28%;box-shadow:0 0 0 24px rgba(255,255,255,.025),0 0 0 50px rgba(255,255,255,.02);pointer-events:none}
+.paymentPlanLabel{font-size:11px;font-weight:700;letter-spacing:2.5px}
+.paymentPlanLabel span{display:block;font:500 11px var(--sans);letter-spacing:4px;color:#e6c9bd;margin-top:5px}
+.paymentSummary h3{font-size:35px;line-height:1.08;margin:48px 0 12px;max-width:290px}
+.paymentSummaryText{font-size:12px;line-height:1.7;color:#eadbd7;max-width:280px}
+.paymentPrice{display:flex;flex-direction:column;gap:3px;margin:28px 0 22px;padding-bottom:23px;border-bottom:1px solid rgba(255,255,255,.22)}
+.paymentPrice strong{font:500 42px var(--serif);letter-spacing:-1px}
+.paymentPrice span{font-size:10px;color:#e6c9bd;letter-spacing:1px;text-transform:uppercase}
+.paymentBenefits{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.paymentBenefits li{display:flex;gap:10px;align-items:flex-start;font-size:11px;color:#fff;line-height:1.5}
+.paymentBenefits li span{color:#e7c5b9;font-weight:700}
+.paymentSummaryFoot{margin-top:auto;padding-top:35px;color:#e6c9bd;font-size:10px;line-height:1.6}
+.paymentMain{padding:clamp(24px,4vw,42px)}
+.paymentStep{display:grid;grid-template-columns:34px minmax(0,1fr);gap:15px}
+.paymentStepNumber{display:grid;place-items:center;width:32px;height:32px;border:1px solid #e4d5d0;border-radius:50%;color:#741414;font-size:10px;font-weight:700}
+.paymentStepBody h3{font:600 18px var(--sans);margin:3px 0 7px;color:#302c2a}
+.paymentStepBody>p{font-size:12px;color:#777;line-height:1.7;margin:0 0 18px}
+.pixDetails{display:grid;gap:8px;background:#faf8f6;border:1px solid #ebe5e1;padding:18px}
+.pixFieldLabel{font-size:9px;font-weight:700;letter-spacing:1.3px;color:#8a7770}
+.pixDetails>strong{font-size:13px;color:#37312e;margin-bottom:7px}
+.pixKeyRow{display:flex;align-items:center;gap:10px;justify-content:space-between;min-width:0}
+.pixKeyRow code{font:12px/1.5 var(--sans);overflow-wrap:anywhere;color:#4a4541}
+.copyPixButton{flex:0 0 auto;border:1px solid #741414;background:#fff;color:#741414;padding:9px 12px;font:700 9px var(--sans);letter-spacing:.4px;cursor:pointer}
+.copyPixButton:hover{background:#741414;color:#fff}
+.paymentDivider{height:1px;background:#eee8e4;margin:28px 0}
+.paymentForm{display:grid;gap:14px}
+.paymentForm label{display:grid;gap:7px;color:#4d4743;font-size:10px;font-weight:700;letter-spacing:.35px}
+.paymentForm input{width:100%;min-width:0;border:1px solid #ded8d3;background:#fff;padding:13px 14px;color:#36312e;font:12px var(--sans);outline:none;transition:border-color .2s,box-shadow .2s}
+.paymentForm input:focus{border-color:#741414;box-shadow:0 0 0 3px rgba(116,20,20,.08)}
+.paymentForm input::placeholder{color:#aaa39e}
+.paymentSubmit{display:flex;align-items:center;justify-content:space-between;gap:15px;width:100%;border:0;background:#741414;color:#fff;padding:15px 18px;margin-top:4px;font:700 10px var(--sans);letter-spacing:.7px;text-transform:uppercase;cursor:pointer;transition:background .2s,transform .2s}
+.paymentSubmit:hover:not(:disabled){background:#570d0d;transform:translateY(-1px)}
+.paymentSubmit:disabled{opacity:.6;cursor:wait}
+.paymentSubmit span{font-size:19px;font-weight:400}
+.paymentFeedback{margin:14px 0 0;padding:13px 15px;background:#f4f8f4;border-left:3px solid #477a52;color:#315e3a;font-size:11px;line-height:1.6}
+.paymentSecurityNote{display:flex;align-items:flex-start;gap:11px;max-width:900px;margin:18px auto 0;padding:14px 17px;background:#f2f0ed;color:#716b66}
+.paymentSecurityNote>span{color:#741414;font-size:16px}
+.paymentSecurityNote p{font-size:10px;line-height:1.65;margin:0}
+.paymentSecurityNote strong{color:#45403c}
+.paymentUnavailable{max-width:1120px;margin:0 auto 70px;padding:24px;border:1px solid #eadfda;background:#fff;display:flex;gap:15px;align-items:center}
+.paymentIcon{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#f5eeeb;color:#741414;font-size:22px}
+.paymentUnavailable strong{font:600 15px var(--sans)}
+.paymentUnavailable p{margin:4px 0 0;color:#777;font-size:12px}
+@media(max-width:760px){.paymentHeading{align-items:flex-start;flex-direction:column}.paymentSecure{white-space:normal}.paymentLayout{grid-template-columns:1fr}.paymentSummary h3{margin-top:30px}.paymentSummaryFoot{padding-top:25px}.paymentMain{padding:25px 20px}}
+@media(max-width:480px){.paymentSection{padding-left:16px;padding-right:16px}.paymentSummary{padding:25px}.paymentHeading h2{font-size:36px}.paymentStep{grid-template-columns:28px minmax(0,1fr);gap:10px}.paymentStepNumber{width:27px;height:27px}.pixKeyRow{align-items:stretch;flex-direction:column}.copyPixButton{align-self:flex-start}.paymentSubmit{font-size:9px;padding:14px}}
