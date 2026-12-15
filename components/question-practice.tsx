@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-type Option = { id?: string; value?: string; text?: string; label?: string };
+type Option = string | { id?: string; value?: string; text?: string; label?: string };
 type Question = { id: string; statement: string; options: Option[]; difficulty: number | null; topic: { title: string } | null };
 
 export default function QuestionPractice({ questions, subjectName }: { questions: Question[]; subjectName: string }) {
@@ -46,8 +46,8 @@ export default function QuestionPractice({ questions, subjectName }: { questions
     <p className="eyebrow">REVISÃO POR QUESTÕES</p>
     <h2>{question.statement}</h2>
     <div className="quizOptions">{options.map((option, i) => {
-      const value = String(option.id ?? option.value ?? String.fromCharCode(65 + i));
-      const label = option.text ?? option.label ?? String(option.value ?? "");
+      const value = typeof option === "string" ? String.fromCharCode(65 + i) : String(option.id ?? option.value ?? String.fromCharCode(65 + i));
+      const label = typeof option === "string" ? option : (option.text ?? option.label ?? String(option.value ?? ""));
       return <button type="button" key={value} disabled={!!result} className={"quizOption" + (answer === value ? " selected" : "")} onClick={() => setAnswer(value)}><b>{value}</b><span>{label}</span></button>;
     })}</div>
     {!result ? <button className="button primary" disabled={!answer || loading} onClick={submit}>{loading ? "Corrigindo..." : "Confirmar resposta"}</button> :
