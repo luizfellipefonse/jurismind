@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {createSupabaseServer} from "@/lib/supabase/server";import StudySessionTracker from "@/components/study-session-tracker";
+export const dynamic = "force-dynamic";
 export default async function DashboardPage(){
  const s=await createSupabaseServer(),{data:{user}}=await s.auth.getUser();if(!user)redirect("/entrar");
  const [{data:profile},{count:subjects},{count:topics},{count:questions},{count:lessons},{count:exams},{count:cards}]=await Promise.all([
