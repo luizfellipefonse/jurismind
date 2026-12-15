@@ -11,7 +11,7 @@ export default async function DashboardPage() {
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll() { return cookieStore.getAll(); },
-      setAll(cookiesToSet) { try { cookiesToSet.forEach(({name,value,options})=>cookieStore.set(name,value,options)); } catch {} }
+      setAll(cookiesToSet: { name: string; value: string; options?: any }[]) { try { cookiesToSet.forEach(({name,value,options})=>cookieStore.set(name,value,options)); } catch {} }
     }
   });
   const { data: { user } } = await supabase.auth.getUser();
