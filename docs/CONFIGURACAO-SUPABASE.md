@@ -44,3 +44,6 @@ Aulas, simulados, flashcards, progresso, planos e assinaturas usam tabelas prote
 
 ## 10. Proteção de senhas
 O cadastro da aplicação exige 12 caracteres, maiúscula, minúscula, número e símbolo. No painel Supabase, configure também o comprimento e a complexidade mínima em Authentication → Sign In / Providers → Email. A proteção contra senhas vazadas via HaveIBeenPwned está disponível somente no plano Pro ou superior; não faça upgrade sem avaliar custos.
+
+
+A rota da IA aplica limite por usuário de 5 solicitações por minuto e 50 por dia. Ajuste os limites no código após avaliar custos e demanda.
