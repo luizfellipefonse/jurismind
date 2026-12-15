@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     const supabase = createServerClient(url, key, {
       cookies: {
         getAll() { return cookieStore.getAll(); },
-        setAll(items) { items.forEach(({name,value,options})=>cookieStore.set(name,value,options)); }
+        setAll(items: { name: string; value: string; options?: any }[]) { items.forEach(({name,value,options})=>cookieStore.set(name,value,options)); }
       }
     });
     await supabase.auth.signOut();
