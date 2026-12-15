@@ -22,12 +22,12 @@ export default async function DisciplineDetailPage({ params }: { params: Promise
   const { data: subject } = await supabase.from("subjects").select("id,name,description").eq("slug", slug).maybeSingle();
   if (!subject) notFound();
 
-  const [{ data: topics, error }, { count: questionCount }, { data: lessons, error: lessonsError }] = await Promise.all([
+  const [{ data: topics, error }, { count: questionCount }, { data: lessons, error: lessonsError }, { data: paths, error: pathsError }] = await Promise.all([
     supabase.from("topics").select("id,title,description,sort_order").eq("subject_id", subject.id).order("sort_order"),
     supabase.from("questions").select("*", { count: "exact", head: true }).eq("subject_id", subject.id).eq("status", "published"),
-    supabase.from("lessons").select("id,title,summary,estimated_minutes,topic:topics(title)").eq("subject_id", subject.id).eq("status", "published").order("created_at"),
+    supabase.from("lessons").select("id,title,summary,estimated_minutes,topic:topics(title)").eq("subject_id", subject.id).eq("status", "published").order("created_at"),\n    supabase.from("learning_paths").select("id,level_key,title,description,module_titles,learning_objectives,prerequisites,sequence").eq("subject_id", subject.id).eq("status", "published").order("sequence"),
   ]);
-  if (error || lessonsError) throw new Error("Não foi possível carregar o roteiro de estudos.");
+  if (error || lessonsError || pathsError) throw new Error("Não foi possível carregar o roteiro de estudos.");
 
   return (
     <main className="libraryPage">
@@ -45,6 +45,19 @@ export default async function DisciplineDetailPage({ params }: { params: Promise
           <Link className="button primary questionLaunch" href={"/questoes/" + slug}>Resolver questões ↗</Link>
           <Link className="textLink" href={"/flashcards?disciplina=" + slug}>Revisar flashcards ↗</Link>
           <Link className="textLink" href="/desempenho">Acompanhar desempenho ↗</Link>
+        </div>
+      </section>
+      <section className="learningPathSection">
+        <div className="sectionHeading"><p className="eyebrow">FORMAÇÃO COMPLETA · 3 NÍVEIS</p><h2>Trilha de aprendizagem</h2><p>O programa organiza os conteúdos do essencial à aplicação avançada. Cada módulo indica o conteúdo a desenvolver; a aula correspondente aparece quando estiver publicada.</p></div>
+        <div className="learningLevelGrid">
+          {(paths ?? []).map((path: any) => (
+            <article className="learningLevelCard" key={path.id}>
+              <span className="levelNumber">NÍVEL {path.sequence}</span>
+              <h3>{path.title}</h3><p>{path.description}</p>
+              <ol>{(path.module_titles ?? []).map((module: string, i: number) => <li key={i}>{module}</li>)}</ol>
+              <div className="learningOutcomes"><b>Ao concluir:</b><ul>{(path.learning_objectives ?? []).map((goal: string, i: number) => <li key={i}>{goal}</li>)}</ul></div>
+            </article>
+          ))}
         </div>
       </section>
       {(lessons ?? []).length > 0 && (
