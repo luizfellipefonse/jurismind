@@ -33,6 +33,34 @@ export async function POST(request: Request) {
   if (!body || typeof body.questionId !== "string" || typeof body.answer !== "string" || body.answer.length > 100) {
     return NextResponse.json({ error: "Resposta inválida." }, { status: 400 });
   }
+
+  // O limite é verificado no servidor para não depender de controles da interface.
+  const { data: premiumPlan } = await supabase.from("plans").select("id")
+    .eq("plan_key", "premium").eq("active", true).maybeSingle();
+  let hasPremium = false;
+  if (premiumPlan?.id) {
+    const now = new Date().toISOString();
+    const { data: activeSubscription } = await supabase.from("subscriptions").select("id")
+      .eq("user_id", user.id).eq("plan_id", premiumPlan.id).eq("status", "active")
+      .or(`current_period_end.is.null,current_period_end.gt.${now}`).limit(1).maybeSingle();
+    hasPremium = Boolean(activeSubscription);
+  }
+  if (!hasPremium) {
+    const { count, error: countError } = await supabase.from("question_attempts")
+      .select("id", { count: "exact", head: true }).eq("user_id", user.id);
+    if (countError) return NextResponse.json({ error: "Não foi possível verificar seu limite de uso. Tente novamente." }, { status: 503 });
+    const used = count ?? 0;
+    if (used >= 10) {
+      return NextResponse.json({
+        error: "Você atingiu o limite total de 10 respostas do plano gratuito.",
+        code: "FREE_QUESTION_LIMIT",
+        used,
+        limit: 10,
+        upgradeUrl: "/assinatura",
+      }, { status: 403 });
+    }
+  }
+
   const { data: question, error: questionError } = await supabase.from("questions")
     .select("id,correct_answer,explanation,legal_basis,origin,source_title,source_url,exam_board,exam_name,exam_year")
     .eq("id", body.questionId).eq("status", "published").maybeSingle();
