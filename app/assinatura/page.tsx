@@ -5,7 +5,8 @@ import ManualPixPayment from "@/components/manual-pix-payment";
 
 export const dynamic = "force-dynamic";
 
-export default async function SubscriptionPage() {
+export default async function SubscriptionPage({ searchParams }: { searchParams: Promise<{ recurso?: string }> }) {
+  const params = await searchParams;
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/entrar");
@@ -25,6 +26,7 @@ export default async function SubscriptionPage() {
         <p className="eyebrow">PLANOS JURISMIND</p>
         <h1>Escolha como estudar.</h1>
         <p>Comece gratuitamente e evolua para o acesso completo quando quiser.</p>
+        {params.recurso === "ia" && <p className="adminMessage">A JURISMIND AI faz parte do plano Premium. O acesso é liberado após a confirmação do pagamento.</p>}
       </section>
       <section className="contentCards">
         {(plans ?? []).map((plan: any) => (
@@ -32,7 +34,7 @@ export default async function SubscriptionPage() {
             <small>{plan.plan_key.toUpperCase()}</small>
             <h2>{plan.name}</h2>
             <p>{plan.description}</p>
-            <ul>{(plan.features || []).map((feature: string) => <li key={feature}>{feature}</li>)}</ul>
+            <ul>{(Array.isArray(plan.features) ? plan.features : []).map((feature: string) => <li key={feature}>{feature}</li>)}</ul>
             <strong>
               {plan.price_cents === 0
                 ? "Gratuito"
@@ -41,14 +43,18 @@ export default async function SubscriptionPage() {
                   : (plan.price_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
             </strong>
             {plan.plan_key === "free" ? (
-              <p className="editorialNotice">Até 10 respostas de questões no total por conta. Os demais recursos gratuitos permanecem conforme disponibilidade do plano.</p>
+              <p className="editorialNotice">Até 10 respostas de questões no total por conta.</p>
             ) : (
-              <p className="editorialNotice"><strong>Pagamento único · acesso permanente · sem renovação automática.</strong><br />O checkout ainda será habilitado após a configuração do meio de pagamento. Nenhuma cobrança será feita nesta etapa.</p>
+              <p className="editorialNotice"><strong>Pagamento único · acesso permanente · sem renovação automática.</strong><br />O Premium é ativado após a conferência manual do recebimento na Caixa.</p>
             )}
           </article>
         ))}
       </section>
-      <section className="libraryIntro"><p className="eyebrow">PAGAMENTO VIA PIX</p><h2>Ative seu Premium</h2><p>Pagamento único de R$ 15,00. O acesso é liberado após a conferência manual do recebimento na Caixa.</p></section>
+      <section className="libraryIntro">
+        <p className="eyebrow">PAGAMENTO VIA PIX</p>
+        <h2>Ative seu Premium</h2>
+        <p>Pagamento único de R$ 15,00. O acesso é liberado após a conferência manual do recebimento na Caixa. Não há cobrança recorrente.</p>
+      </section>
       <ManualPixPayment pixKey={process.env.CAIXA_PIX_KEY ?? ""} beneficiary={process.env.CAIXA_PIX_BENEFICIARY ?? ""} />
       {subscription && <p className="pendingNote">Acesso atual: {(subscription as any).plan?.name} · {subscription.status}</p>}
     </main>
