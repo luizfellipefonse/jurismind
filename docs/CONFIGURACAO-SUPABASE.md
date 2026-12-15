@@ -32,4 +32,15 @@ O esquema habilita RLS e limita dados pessoais ao próprio usuário. Não promov
 ## 6. Estado
 O código possui os helpers de sessão e callback de confirmação. A integração só estará ativa após executar o SQL, configurar as variáveis e publicar a aplicação.
 
-\n## 7. Painel administrativo\nO painel fica em `/admin`. O acesso depende de `profiles.role` igual a `admin` ou `editor`. Não há endpoint público para conceder privilégios. A primeira conta proprietária deve ser promovida por um administrador do banco, após confirmação do e-mail cadastrado.\n\n## 8. JURISMIND AI\nAdicione `OPENAI_API_KEY` e `OPENAI_MODEL=gpt-6.3-astra` como variáveis privadas no ambiente Production da Vercel. Não use o prefixo `NEXT_PUBLIC_` na chave. A integração utiliza a Responses API. O uso da API pode gerar cobrança separada, conforme modelo e consumo.\n\n## 9. Recursos de aprendizagem\nAulas, simulados, flashcards, progresso, planos e assinaturas usam tabelas protegidas por RLS. Conteúdo didático, questões e flashcards precisam passar pela revisão editorial antes de aparecer aos alunos.\n\n## 10. Proteção de senhas\nO cadastro da aplicação exige 12 caracteres, maiúscula, minúscula, número e símbolo. No painel Supabase, configure também o comprimento e a complexidade mínima em Authentication → Sign In / Providers → Email. A proteção contra senhas vazadas via HaveIBeenPwned está disponível somente no plano Pro ou superior; não faça upgrade sem avaliar custos.\n
+
+## 7. Painel administrativo
+O painel fica em `/admin`. O acesso depende de `profiles.role` igual a `admin` ou `editor`. Não há endpoint público para conceder privilégios. A primeira conta proprietária deve ser promovida por um administrador do banco, após confirmação do e-mail cadastrado.
+
+## 8. JURISMIND AI
+Adicione `OPENAI_API_KEY` e `OPENAI_MODEL=gpt-6.3-astra` como variáveis privadas no ambiente Production da Vercel. Não use o prefixo `NEXT_PUBLIC_` na chave. A integração utiliza a Responses API. O uso da API pode gerar cobrança separada, conforme modelo e consumo.
+
+## 9. Recursos de aprendizagem
+Aulas, simulados, flashcards, progresso, planos e assinaturas usam tabelas protegidas por RLS. Conteúdo didático, questões e flashcards precisam passar pela revisão editorial antes de aparecer aos alunos.
+
+## 10. Proteção de senhas
+O cadastro da aplicação exige 12 caracteres, maiúscula, minúscula, número e símbolo. No painel Supabase, configure também o comprimento e a complexidade mínima em Authentication → Sign In / Providers → Email. A proteção contra senhas vazadas via HaveIBeenPwned está disponível somente no plano Pro ou superior; não faça upgrade sem avaliar custos.
