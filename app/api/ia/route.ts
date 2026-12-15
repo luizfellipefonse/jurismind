@@ -16,14 +16,9 @@ export async function POST(req: Request) {
       .or(`current_period_end.is.null,current_period_end.gt.${now}`).limit(1).maybeSingle();
     hasPremium = Boolean(subscription);
   }
-  const { count: lifetimeUsed, error: lifetimeError } = await s.from("ai_usage")
-    .select("id", { count: "exact", head: true }).eq("user_id", user.id);
-  if (lifetimeError) return NextResponse.json({ error: "Não foi possível verificar seu limite de uso da IA." }, { status: 503 });
-  if (!hasPremium && (lifetimeUsed || 0) >= 10) return NextResponse.json({
-    error: "Você utilizou as 10 respostas disponíveis no plano gratuito. Faça upgrade para continuar.",
-    code: "FREE_AI_LIMIT",
-    used: lifetimeUsed || 0,
-    limit: 10,
+  if (!hasPremium) return NextResponse.json({
+    error: "A JURISMIND AI é um recurso do plano Premium. Faça o upgrade para acessar.",
+    code: "PREMIUM_REQUIRED",
     upgradeUrl: "/assinatura",
   }, { status: 403 });
 
@@ -48,6 +43,9 @@ export async function POST(req: Request) {
   if ((perMinute || 0) >= 5 || (perDay || 0) >= 50) {
     return NextResponse.json({ error: "Limite de uso da IA atingido. Tente novamente mais tarde." }, { status: 429 });
   }
+  const { error: usageError } = await s.from("ai_usage").insert({ user_id: user.id });
+  if (usageError) return NextResponse.json({ error: "Não foi possível registrar o uso da IA." }, { status: 500 });
+
   const instructions = "Você é a JURISMIND AI, assistente de educação jurídica brasileira. Explique com rigor. Não invente leis, artigos, súmulas, precedentes, processos, datas ou fontes. Se não tiver certeza da vigência ou entendimento, declare a limitação e recomende consulta às fontes oficiais. Diferencie lei, jurisprudência, doutrina e opinião. Não substitua advogado. Nunca apresente conteúdo gerado como questão oficial. Ao citar uma norma ou precedente, identifique os dados suficientes para que o estudante localize a fonte oficial. Não afirme que consultou uma fonte em tempo real se ela não foi fornecida ou efetivamente consultada.";
   try {
     const response = await fetch("https://api.openai.com/v1/responses", {
@@ -66,10 +64,7 @@ export async function POST(req: Request) {
     const answer = (data.output || []).flatMap((item: any) => item.content || [])
       .filter((item: any) => item.type === "output_text").map((item: any) => item.text).join("\n");
     if (!answer) return NextResponse.json({ error: "A IA não retornou texto." }, { status: 502 });
-    const { error: usageError } = await s.from("ai_usage").insert({ user_id: user.id });
-    if (usageError) return NextResponse.json({ error: "Não foi possível registrar o uso da IA." }, { status: 500 });
-    const used = (lifetimeUsed || 0) + 1;
-    return NextResponse.json({ answer, used, remaining: hasPremium ? null : Math.max(0, 10 - used), premium: hasPremium });
+    return NextResponse.json({ answer });
   } catch {
     return NextResponse.json({ error: "Falha de conexão com o serviço de IA." }, { status: 502 });
   }
