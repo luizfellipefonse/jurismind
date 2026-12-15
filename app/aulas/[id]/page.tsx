@@ -33,7 +33,7 @@ export default async function LessonPage({params}:{params:Promise<{id:string}>})
   const s=await createSupabaseServer();
   const {data:{user}}=await s.auth.getUser();
   if(!user) redirect("/entrar");
-  const {data:l}=await s.from("lessons").select("id,title,summary,content_md,estimated_minutes,source_title,source_url,source_updated_at,subject:subjects(name)").eq("id",id).eq("status","published").maybeSingle();
+  const {data:l}=await s.from("lessons").select("id,title,summary,content_md,estimated_minutes,source_title,source_url,source_updated_at,subject:subjects(name,slug)").eq("id",id).eq("status","published").maybeSingle();
   if(!l) notFound();
   return <main className="libraryPage">
     <header className="header"><Link className="brand" href="/">JURISMIND<span>AULA JURÍDICA</span></Link><nav><Link href="/aulas">Aulas</Link><Link href="/painel">Painel</Link></nav></header>
@@ -43,7 +43,7 @@ export default async function LessonPage({params}:{params:Promise<{id:string}>})
       <p className="lessonSummary">{l.summary}</p>
       <div className="lessonContent">{renderLesson(l.content_md)}</div>
       <aside className="lessonSource"><strong>Fonte principal:</strong> <a href={l.source_url} target="_blank" rel="noopener noreferrer">{l.source_title}</a>{l.source_updated_at&&<span> · Conferida em {l.source_updated_at}</span>}</aside>
-      <div className="lessonActions"><Link className="button primary" href="/questoes/penal">Praticar questões de Direito Penal</Link><Link className="textLink" href="/flashcards">Revisar flashcards →</Link></div>
+      <div className="lessonActions"><Link className="button primary" href={"/questoes/"+((l as any).subject?.slug||"penal")}>Praticar questões de {(l as any).subject?.name||"Direito"}</Link><Link className="textLink" href="/flashcards">Revisar flashcards →</Link></div>
     </article>
   </main>;
 }
