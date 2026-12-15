@@ -22,7 +22,11 @@ export default function AuthForm({ mode }: Props) {
       setMessage("A conexão com o Supabase ainda não foi configurada. Siga docs/CONFIGURACAO-SUPABASE.md.");
       return;
     }
-    if (mode === "signup" && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{12,}$/.test(password)) {\n      setMessage("Use pelo menos 12 caracteres, com letra maiúscula, minúscula, número e símbolo.");\n      return;\n    }\n    setBusy(true);
+    if (mode === "signup" && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}$/.test(password)) {
+      setMessage("Use pelo menos 12 caracteres, com letra maiúscula, minúscula, número e símbolo.");
+      return;
+    }
+    setBusy(true);
     const result = mode === "login"
       ? await supabase.auth.signInWithPassword({ email, password })
       : await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: `${window.location.origin}/auth/callback` } });
