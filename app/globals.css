@@ -31,3 +31,23 @@
 .libraryResourceGrid article a{margin-top:4px}
 @media(max-width:850px){.libraryResourceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.libraryFilters{grid-template-columns:1fr}.libraryResourceGrid{grid-template-columns:1fr}}
+
+/* Central jurídica — official source directory */
+.legalHubGrid{max-width:1100px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.legalHubCard{background:#fff;border:1px solid var(--line);padding:clamp(22px,3vw,32px);display:flex;flex-direction:column}
+.legalHubCard>small{font-size:9px;letter-spacing:2px;color:var(--wine);font-weight:700}
+.legalHubCard h2{font-size:32px;line-height:1.1;margin:14px 0 10px}
+.legalHubCard>p{font-size:12px;line-height:1.7;color:#777;margin:0 0 18px}
+.legalHubCard ul{list-style:none;padding:0;margin:auto 0 0;border-top:1px solid var(--line)}
+.legalHubCard li{border-bottom:1px solid var(--line)}
+.legalHubCard li a{display:flex;justify-content:space-between;gap:12px;padding:12px 0;font-size:12px;font-weight:600;color:var(--ink)}
+.legalHubCard li a span{color:var(--wine)}
+.legalHubCard li a:hover{color:var(--wine)}
+.legalMethod{max-width:1100px;margin:70px auto 0;padding:0 24px}
+.legalMethod>h2{font-size:clamp(36px,5vw,48px);margin:10px 0 25px}
+.legalMethodGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.legalMethodGrid article{background:#fff;padding:22px;display:flex;gap:18px}
+.legalMethodGrid article>span{font:italic 24px var(--serif);color:#b6a19a}
+.legalMethodGrid h3{font-size:22px;margin:0 0 5px}
+.legalMethodGrid p{font-size:12px;line-height:1.65;color:#777;margin:0}
+@media(max-width:700px){.legalHubGrid,.legalMethodGrid{grid-template-columns:1fr}.legalHubCard h2{font-size:28px}}
