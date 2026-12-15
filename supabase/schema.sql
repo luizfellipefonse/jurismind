@@ -204,3 +204,8 @@ insert into public.subjects (slug, name, sort_order) values
 ('filosofia','Filosofia do Direito',20),
 ('teoria-geral','Teoria Geral do Direito',21)
 on conflict (slug) do nothing;
+
+
+-- Prevent students from granting themselves editorial privileges.
+revoke update on public.profiles from authenticated;
+grant update (full_name, learning_goal, updated_at) on public.profiles to authenticated;
