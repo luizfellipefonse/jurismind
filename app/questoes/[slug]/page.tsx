@@ -29,6 +29,6 @@ export default async function SubjectQuestionsPage({ params }: { params: Promise
   return <main className="libraryPage">
     <header className="header"><Link className="brand" href="/">JURISMIND<span>REVISÃO JURÍDICA</span></Link><nav><Link href="/painel">Painel</Link><Link href="/disciplinas">Disciplinas</Link></nav></header>
     <section className="libraryIntro detailIntro"><Link className="backLink" href={"/disciplinas/" + slug}>← Voltar à disciplina</Link><p className="eyebrow">TREINO E FIXAÇÃO</p><h1>Questões de {subject.name}.</h1><p>Resolva, confira a justificativa e consulte a fonte. Questões oficiais e autorais são identificadas separadamente.</p><div className="libraryMeta"><strong>{questions?.length ?? 0}</strong><span>questões disponíveis</span></div></section>
-    <div className="questionPracticeWrap"><QuestionPractice questions={(questions ?? []) as any} subjectName={subject.name} /></div>
+    <div className="questionPracticeWrap"><QuestionPractice questions={(questions ?? []) as any} subjectName={subject.name} subjectSlug={slug} /></div>
   </main>;
 }
