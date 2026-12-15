@@ -25,7 +25,7 @@ export default function AuthForm({ mode }: Props) {
     setBusy(true);
     const result = mode === "login"
       ? await supabase.auth.signInWithPassword({ email, password })
-      : await supabase.auth.signUp({ email, password, options: { data: { full_name: name } } });
+      : await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: `${window.location.origin}/auth/callback` } });
     setBusy(false);
     if (result.error) {
       setMessage(result.error.message);
