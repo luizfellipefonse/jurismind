@@ -1,3 +1,53 @@
-import Link from "next/link";import {redirect} from "next/navigation";import {createSupabaseServer} from "@/lib/supabase/server";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createSupabaseServer } from "@/lib/supabase/server";
+
 export const dynamic = "force-dynamic";
-export default async function SubscriptionPage(){const s=await createSupabaseServer(),{data:{user}}=await s.auth.getUser();if(!user)redirect("/entrar");const [{data:plans},{data:subscription}]=await Promise.all([s.from("plans").select("id,plan_key,name,description,price_cents,billing_interval,features").eq("active",true).order("price_cents"),s.from("subscriptions").select("status,current_period_end,plan:plans(name)").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle()]);return <main className="libraryPage"><header className="header"><Link className="brand" href="/">JURISMIND<span>PLANOS E ASSINATURAS</span></Link><nav><Link href="/painel">Painel</Link></nav></header><section className="libraryIntro detailIntro"><p className="eyebrow">PLANOS JURISMIND</p><h1>Seu acesso.</h1><p>Os planos estão cadastrados. Cobrança e ativação Premium permanecem desabilitadas até a escolha e configuração de um provedor de pagamento.</p></section><section className="contentCards">{(plans??[]).map((p:any)=><article key={p.id}><small>{p.plan_key.toUpperCase()}</small><h2>{p.name}</h2><p>{p.description}</p><ul>{(p.features||[]).map((f:string)=><li key={f}>{f}</li>)}</ul><strong>{p.price_cents===0?"Gratuito":p.price_cents==null?"Preço a definir":(p.price_cents/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</strong><p className="editorialNotice">{p.plan_key==="premium"?"Ativação em breve — nenhum pagamento será solicitado nesta etapa.":"Plano disponível sem cobrança."}</p></article>)}</section>{subscription&&<p className="pendingNote">Assinatura atual: {(subscription as any).plan?.name} · {subscription.status}</p>}</main>}
+
+export default async function SubscriptionPage() {
+  const supabase = await createSupabaseServer();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/entrar");
+
+  const [{ data: plans }, { data: subscription }] = await Promise.all([
+    supabase.from("plans").select("id,plan_key,name,description,price_cents,billing_interval,features").eq("active", true).order("price_cents"),
+    supabase.from("subscriptions").select("status,current_period_end,plan:plans(name)").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+
+  return (
+    <main className="libraryPage">
+      <header className="header">
+        <Link className="brand" href="/">JURISMIND<span>PLANOS E ACESSO</span></Link>
+        <nav><Link href="/painel">Painel</Link></nav>
+      </header>
+      <section className="libraryIntro detailIntro">
+        <p className="eyebrow">PLANOS JURISMIND</p>
+        <h1>Escolha como estudar.</h1>
+        <p>Comece gratuitamente e evolua para o acesso completo quando quiser.</p>
+      </section>
+      <section className="contentCards">
+        {(plans ?? []).map((plan: any) => (
+          <article key={plan.id}>
+            <small>{plan.plan_key.toUpperCase()}</small>
+            <h2>{plan.name}</h2>
+            <p>{plan.description}</p>
+            <ul>{(plan.features || []).map((feature: string) => <li key={feature}>{feature}</li>)}</ul>
+            <strong>
+              {plan.price_cents === 0
+                ? "Gratuito"
+                : plan.price_cents == null
+                  ? "Preço a definir"
+                  : (plan.price_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+            </strong>
+            {plan.plan_key === "free" ? (
+              <p className="editorialNotice">Até 10 respostas de questões no total por conta. Os demais recursos gratuitos permanecem conforme disponibilidade do plano.</p>
+            ) : (
+              <p className="editorialNotice"><strong>Pagamento único · acesso permanente · sem renovação automática.</strong><br />O checkout ainda será habilitado após a configuração do meio de pagamento. Nenhuma cobrança será feita nesta etapa.</p>
+            )}
+          </article>
+        ))}
+      </section>
+      {subscription && <p className="pendingNote">Acesso atual: {(subscription as any).plan?.name} · {subscription.status}</p>}
+    </main>
+  );
+}
