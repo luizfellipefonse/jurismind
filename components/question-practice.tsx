@@ -1,0 +1,56 @@
+"use client";
+
+import { useState } from "react";
+
+type Option = { id?: string; value?: string; text?: string; label?: string };
+type Question = { id: string; statement: string; options: Option[]; difficulty: number | null; topic: { title: string } | null };
+
+export default function QuestionPractice({ questions, subjectName }: { questions: Question[]; subjectName: string }) {
+  const [index, setIndex] = useState(0);
+  const [answer, setAnswer] = useState("");
+  const [result, setResult] = useState<{ correct: boolean; explanation: string | null; legalBasis: string | null } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const [score, setScore] = useState(0);
+  const question = questions[index];
+
+  async function submit() {
+    if (!answer || !question || loading) return;
+    setLoading(true);
+    try {
+      const response = await fetch("/api/questoes/responder", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId: question.id, answer }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Não foi possível registrar sua resposta.");
+      setResult(data);
+      if (data.correct) setScore((value) => value + 1);
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Erro ao enviar resposta.");
+    } finally { setLoading(false); }
+  }
+
+  function next() {
+    if (index + 1 >= questions.length) { setFinished(true); return; }
+    setIndex((value) => value + 1); setAnswer(""); setResult(null);
+  }
+
+  if (!questions.length) return <section className="quizEmpty"><p className="eyebrow">BANCO DE QUESTÕES</p><h2>Estamos preparando esta etapa.</h2><p>Ainda não há questões revisadas e publicadas para {subjectName}. Para preservar a qualidade do estudo, não exibimos perguntas sem gabarito e fonte conferidos.</p></section>;
+  if (finished) return <section className="quizEmpty"><p className="eyebrow">SESSÃO CONCLUÍDA</p><h2>Revisão finalizada.</h2><p>Você acertou {score} de {questions.length} questões nesta sessão.</p><button className="button primary" onClick={() => { setIndex(0); setScore(0); setAnswer(""); setResult(null); setFinished(false); }}>Refazer sessão</button></section>;
+
+  const options = Array.isArray(question.options) ? question.options : [];
+  return <section className="quizPanel">
+    <div className="quizTop"><span>QUESTÃO {index + 1} DE {questions.length}</span><span>{question.topic?.title || subjectName}</span></div>
+    <div className="quizProgress"><span style={{ width: ((index + 1) / questions.length * 100) + "%" }} /></div>
+    <p className="eyebrow">REVISÃO POR QUESTÕES</p>
+    <h2>{question.statement}</h2>
+    <div className="quizOptions">{options.map((option, i) => {
+      const value = String(option.id ?? option.value ?? String.fromCharCode(65 + i));
+      const label = option.text ?? option.label ?? String(option.value ?? "");
+      return <button type="button" key={value} disabled={!!result} className={"quizOption" + (answer === value ? " selected" : "")} onClick={() => setAnswer(value)}><b>{value}</b><span>{label}</span></button>;
+    })}</div>
+    {!result ? <button className="button primary" disabled={!answer || loading} onClick={submit}>{loading ? "Corrigindo..." : "Confirmar resposta"}</button> :
+      <div className={"quizFeedback " + (result.correct ? "isCorrect" : "isWrong")}><strong>{result.correct ? "Resposta correta." : "Resposta incorreta."}</strong>{result.explanation && <p>{result.explanation}</p>}{result.legalBasis && <small>Fundamento: {result.legalBasis}</small>}<button className="button primary" onClick={next}>{index + 1 === questions.length ? "Ver resultado" : "Próxima questão"}</button></div>}
+  </section>;
+}
