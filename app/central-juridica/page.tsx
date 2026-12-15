@@ -19,6 +19,9 @@ const groups = [
     links: [
       ["Supremo Tribunal Federal", "https://portal.stf.jus.br/jurisprudencia/"],
       ["Superior Tribunal de Justiça", "https://scon.stj.jus.br/SCON/"],
+      ["STJ — Tema Repetitivo 1.258 (reconhecimento de pessoas)", "https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?cod_tema_final=1258&cod_tema_inicial=1258&novaConsulta=true&tipo_pesquisa=T"],
+      ["STF — Tema 1.380 (art. 226 do CPP)", "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=1380"],
+      ["CNJ — Resolução 484/2022", "https://atos.cnj.jus.br/atos/detalhar/4883"],
       ["Tribunal Superior do Trabalho", "https://jurisprudencia.tst.jus.br/"],
       ["Tribunal Superior Eleitoral", "https://www.tse.jus.br/jurisprudencia"],
       ["Conselho Nacional de Justiça", "https://www.cnj.jus.br/"],
