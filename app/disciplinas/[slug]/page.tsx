@@ -21,7 +21,10 @@ export default async function DisciplineDetailPage({ params }: { params: Promise
   if (!user) redirect("/entrar");
   const { data: subject } = await supabase.from("subjects").select("id,name,description").eq("slug", slug).maybeSingle();
   if (!subject) notFound();
-  const { data: topics, error } = await supabase.from("topics").select("id,title,description,sort_order").eq("subject_id", subject.id).order("sort_order");
+  const [{ data: topics, error }, { count: questionCount }] = await Promise.all([
+    supabase.from("topics").select("id,title,description,sort_order").eq("subject_id", subject.id).order("sort_order"),
+    supabase.from("questions").select("*", { count: "exact", head: true }).eq("subject_id", subject.id).eq("status", "published"),
+  ]);
   if (error) throw new Error("Não foi possível carregar os tópicos.");
   return (
     <main className="libraryPage">
@@ -34,7 +37,8 @@ export default async function DisciplineDetailPage({ params }: { params: Promise
         <p className="eyebrow">ROTEIRO DE ESTUDOS</p>
         <h1>{subject.name}.</h1>
         <p>{subject.description || "Percurso organizado por temas fundamentais da disciplina."}</p>
-        <div className="libraryMeta"><strong>{topics?.length ?? 0}</strong><span>tópicos estruturados</span></div>
+        <div className="libraryMeta"><strong>{topics?.length ?? 0}</strong><span>tópicos estruturados</span><strong>{questionCount ?? 0}</strong><span>questões publicadas</span></div>
+        <Link className="button primary questionLaunch" href={"/questoes/" + slug}>Resolver questões ↗</Link>
       </section>
       <section className="topicList">
         {(topics ?? []).length ? (topics ?? []).map((topic, index) => (
