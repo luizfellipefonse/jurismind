@@ -1,42 +1,16 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
-
-export default async function DashboardPage() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return <main className="authPage"><section className="authCard"><h1>Configuração pendente</h1><p>Conecte o projeto Supabase para ativar a área do aluno.</p><Link href="/">Voltar</Link></section></main>;
-  const cookieStore = await cookies();
-  const supabase = createServerClient(url, key, {
-    cookies: {
-      getAll() { return cookieStore.getAll(); },
-      setAll(values: { name: string; value: string; options?: any }[]) { try { values.forEach(({ name, value, options }) => cookieStore.set(name, value, options)); } catch {} },
-    },
-  });
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/entrar");
-  const [{ data: profile }, { count: subjectCount }, { count: topicCount }, { count: questionCount }] = await Promise.all([
-    supabase.from("profiles").select("full_name,learning_goal").eq("id", user.id).maybeSingle(),
-    supabase.from("subjects").select("*", { count: "exact", head: true }),
-    supabase.from("topics").select("*", { count: "exact", head: true }),
-    supabase.from("questions").select("*", { count: "exact", head: true }).eq("status", "published"),
-  ]);
-  return (
-    <main className="dashboard">
-      <header className="header"><Link className="brand" href="/">JURISMIND<span>ÁREA DO ESTUDANTE</span></Link><nav><Link href="/disciplinas">Disciplinas</Link><form action="/auth/logout" method="post"><button className="navButton">Sair</button></form></nav></header>
-      <section className="dashContent">
-        <p className="eyebrow">PAINEL DO ALUNO</p>
-        <h1>Bem-vindo{profile?.full_name ? `, ${profile.full_name}` : ""}.</h1>
-        <p>Seu ambiente de estudos jurídicos, organizado para aprender com método e fontes confiáveis.</p>
-        <div className="dashGrid">
-          <article><small>QUESTÕES PUBLICADAS</small><h2>{questionCount ?? 0}</h2><p>Questões disponíveis para resolver.</p></article>
-          <article><small>DISCIPLINAS</small><h2>{subjectCount ?? 0}</h2><p>Áreas jurídicas cadastradas.</p></article>
-          <article><small>TÓPICOS</small><h2>{topicCount ?? 0}</h2><p>Temas já estruturados na biblioteca.</p></article>
-        </div>
-        <div className="studyLaunch"><div><p className="eyebrow">COMECE POR AQUI</p><h2>Biblioteca jurídica</h2><p>Escolha uma disciplina, percorra os tópicos e acompanhe a expansão do material revisado.</p></div><Link className="button primary" href="/disciplinas">Explorar disciplinas ↗</Link></div>
-        <p className="pendingNote">As métricas refletem dados reais do banco. A biblioteca está em expansão; nenhum conteúdo ou desempenho fictício é apresentado como publicado.</p>
-      </section>
-    </main>
-  );
+import {redirect} from "next/navigation";
+import {createSupabaseServer} from "@/lib/supabase/server";
+export default async function DashboardPage(){
+ const s=await createSupabaseServer(),{data:{user}}=await s.auth.getUser();if(!user)redirect("/entrar");
+ const [{data:profile},{count:subjects},{count:topics},{count:questions},{count:lessons},{count:exams},{count:cards}]=await Promise.all([
+  s.from("profiles").select("full_name,learning_goal,role").eq("id",user.id).maybeSingle(),
+  s.from("subjects").select("*",{count:"exact",head:true}),s.from("topics").select("*",{count:"exact",head:true}),
+  s.from("questions").select("*",{count:"exact",head:true}).eq("status","published"),
+  s.from("lessons").select("*",{count:"exact",head:true}).eq("status","published"),
+  s.from("mock_exams").select("*",{count:"exact",head:true}).eq("status","published"),
+  s.from("flashcards").select("*",{count:"exact",head:true}).eq("status","published")
+ ]);
+ const links=[["/disciplinas","Biblioteca jurídica","Disciplinas, tópicos e roteiros de estudo"],["/aulas","Aulas","Materiais didáticos revisados"],["/questoes/penal","Questões","Prática e correção comentada"],["/simulados","Simulados","Provas com tempo e resultado"],["/flashcards","Flashcards","Memorização e revisão espaçada"],["/desempenho","Desempenho","Histórico e indicadores pessoais"],["/ia","JURISMIND AI","Tutor para dúvidas e organização do estudo"],["/assinatura","Planos","Consulte seu plano e acesso"]];
+ return <main className="dashboard"><header className="header"><Link className="brand" href="/">JURISMIND<span>ÁREA DO ESTUDANTE</span></Link><nav><Link href="/disciplinas">Disciplinas</Link>{profile?.role==="admin"||profile?.role==="editor"?<Link href="/admin">Administração</Link>:null}<form action="/auth/logout" method="post"><button className="navButton">Sair</button></form></nav></header><section className="dashContent"><p className="eyebrow">PAINEL DO ALUNO</p><h1>Bem-vindo{profile?.full_name?", "+profile.full_name:""}.</h1><p>Seu ambiente de estudos jurídicos, organizado para aprender com método e fontes confiáveis.</p><div className="dashGrid"><article><small>QUESTÕES PUBLICADAS</small><h2>{questions??0}</h2><p>Questões disponíveis para resolver.</p></article><article><small>DISCIPLINAS</small><h2>{subjects??0}</h2><p>Áreas jurídicas cadastradas.</p></article><article><small>TÓPICOS</small><h2>{topics??0}</h2><p>Temas organizados.</p></article><article><small>AULAS</small><h2>{lessons??0}</h2><p>Materiais revisados.</p></article><article><small>SIMULADOS</small><h2>{exams??0}</h2><p>Provas disponíveis.</p></article><article><small>FLASHCARDS</small><h2>{cards??0}</h2><p>Cartões publicados.</p></article></div><section className="dashboardModules"><p className="eyebrow">AMBIENTE DE APRENDIZAGEM</p><h2>Continue sua preparação.</h2><div className="moduleGrid">{links.map(([href,title,desc])=><Link href={href} key={href}><strong>{title}</strong><span>{desc}</span><b>ACESSAR ↗</b></Link>)}</div></section><p className="pendingNote">Os indicadores refletem dados reais. Conteúdos em rascunho não aparecem para estudantes.</p></section></main>;
 }
