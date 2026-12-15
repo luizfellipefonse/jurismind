@@ -3,8 +3,11 @@ import Link from "next/link";
 const subjects = [
   "Direito Constitucional", "Direito Administrativo", "Direito Civil",
   "Direito Processual Civil", "Direito Penal", "Direito Processual Penal",
-  "Direito do Trabalho", "Direito Tributário", "Direito Previdenciário",
-  "Direito Empresarial", "Direitos Humanos", "Direito Digital"
+  "Direito do Trabalho", "Direito Processual do Trabalho", "Direito Tributário",
+  "Direito Empresarial", "Direito Previdenciário", "Direito Ambiental",
+  "Direito Internacional", "Direitos Humanos", "Direito do Consumidor",
+  "Direito Eleitoral", "Direito Financeiro", "Direito Digital",
+  "Direito Desportivo", "Filosofia do Direito", "Teoria Geral do Direito"
 ];
 
 export default function Home() {
