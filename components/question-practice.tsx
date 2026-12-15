@@ -36,7 +36,7 @@ function originLabel(origin: string) {
   return "CONTEÚDO GERADO POR IA — NÃO PUBLICAR SEM REVISÃO";
 }
 
-export default function QuestionPractice({ questions, subjectName }: { questions: Question[]; subjectName: string }) {
+export default function QuestionPractice({ questions, subjectName, subjectSlug }: { questions: Question[]; subjectName: string; subjectSlug: string }) {
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<Feedback | null>(null);
@@ -68,7 +68,7 @@ export default function QuestionPractice({ questions, subjectName }: { questions
   }
 
   if (!questions.length) return <section className="quizEmpty"><p className="eyebrow">BANCO DE QUESTÕES</p><h2>Estamos preparando esta etapa.</h2><p>Ainda não há questões revisadas e publicadas para {subjectName}. Para preservar a qualidade do estudo, não exibimos perguntas sem gabarito e fonte conferidos.</p></section>;
-  if (finished) return <section className="quizEmpty"><p className="eyebrow">SESSÃO CONCLUÍDA</p><h2>Revisão finalizada.</h2><p>Você acertou {score} de {questions.length} questões nesta sessão.</p><button className="button primary" onClick={() => { setIndex(0); setScore(0); setAnswer(""); setResult(null); setFinished(false); }}>Refazer sessão</button></section>;
+  if (finished) return <section className="quizEmpty"><p className="eyebrow">SESSÃO CONCLUÍDA</p><h2>Revisão finalizada.</h2><p>Você acertou {score} de {questions.length} questões nesta sessão.</p><div className="lessonActions"><a className="button primary" href={"/flashcards?disciplina="+encodeURIComponent(subjectSlug)}>Revisar flashcards desta disciplina</a><a className="textLink" href="/desempenho">Ver meu desempenho →</a></div><button className="button primary" onClick={() => { setIndex(0); setScore(0); setAnswer(""); setResult(null); setFinished(false); }}>Refazer sessão</button></section>;
 
   const options = Array.isArray(question.options) ? question.options : [];
   return <section className="quizPanel">
