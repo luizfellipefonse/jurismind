@@ -21,11 +21,14 @@ export default async function DisciplineDetailPage({ params }: { params: Promise
   if (!user) redirect("/entrar");
   const { data: subject } = await supabase.from("subjects").select("id,name,description").eq("slug", slug).maybeSingle();
   if (!subject) notFound();
+
   const [{ data: topics, error }, { count: questionCount }, { data: lessons, error: lessonsError }] = await Promise.all([
     supabase.from("topics").select("id,title,description,sort_order").eq("subject_id", subject.id).order("sort_order"),
-    supabase.from("questions").select("*", { count: "exact", head: true }).eq("subject_id", subject.id).eq("status", "published"),\n    supabase.from("lessons").select("id,title,summary,estimated_minutes,topic:topics(title)").eq("subject_id", subject.id).eq("status", "published").order("created_at"),
+    supabase.from("questions").select("*", { count: "exact", head: true }).eq("subject_id", subject.id).eq("status", "published"),
+    supabase.from("lessons").select("id,title,summary,estimated_minutes,topic:topics(title)").eq("subject_id", subject.id).eq("status", "published").order("created_at"),
   ]);
   if (error || lessonsError) throw new Error("Não foi possível carregar o roteiro de estudos.");
+
   return (
     <main className="libraryPage">
       <header className="header">
@@ -38,9 +41,25 @@ export default async function DisciplineDetailPage({ params }: { params: Promise
         <h1>{subject.name}.</h1>
         <p>{subject.description || "Percurso organizado por temas fundamentais da disciplina."}</p>
         <div className="libraryMeta"><strong>{topics?.length ?? 0}</strong><span>tópicos estruturados</span><strong>{questionCount ?? 0}</strong><span>questões publicadas</span></div>
-        <div className="lessonActions"><Link className="button primary questionLaunch" href={"/questoes/" + slug}>Resolver questões ↗</Link><Link className="textLink" href={"/flashcards?disciplina="+slug}>Revisar flashcards ↗</Link><Link className="textLink" href="/desempenho">Acompanhar desempenho ↗</Link></div>
+        <div className="lessonActions">
+          <Link className="button primary questionLaunch" href={"/questoes/" + slug}>Resolver questões ↗</Link>
+          <Link className="textLink" href={"/flashcards?disciplina=" + slug}>Revisar flashcards ↗</Link>
+          <Link className="textLink" href="/desempenho">Acompanhar desempenho ↗</Link>
+        </div>
       </section>
-      {(lessons ?? []).length > 0 && <section className="topicList"><div className="sectionHeading"><p className="eyebrow">FORMAÇÃO ORGANIZADA</p><h2>Aulas disponíveis</h2></div>{(lessons ?? []).map((lesson:any)=><article className="topicRow" key={lesson.id}><span className="disciplineNumber">AULA</span><div><h2>{lesson.title}</h2><p>{lesson.summary || lesson.topic?.title || "Aula com fontes jurídicas indicadas."} · {lesson.estimated_minutes} min</p></div><Link className="textLink" href={"/aulas/"+lesson.id}>Estudar ↗</Link></article>)}</section>}\n      <section className="topicList">
+      {(lessons ?? []).length > 0 && (
+        <section className="topicList">
+          <div className="sectionHeading"><p className="eyebrow">FORMAÇÃO ORGANIZADA</p><h2>Aulas disponíveis</h2></div>
+          {(lessons ?? []).map((lesson: any) => (
+            <article className="topicRow" key={lesson.id}>
+              <span className="disciplineNumber">AULA</span>
+              <div><h2>{lesson.title}</h2><p>{lesson.summary || lesson.topic?.title || "Aula com fontes jurídicas indicadas."} · {lesson.estimated_minutes} min</p></div>
+              <Link className="textLink" href={"/aulas/" + lesson.id}>Estudar ↗</Link>
+            </article>
+          ))}
+        </section>
+      )}
+      <section className="topicList">
         {(topics ?? []).length ? (topics ?? []).map((topic, index) => (
           <article className="topicRow" key={topic.id}>
             <span className="disciplineNumber">{String(index + 1).padStart(2, "0")}</span>
