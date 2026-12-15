@@ -18,12 +18,15 @@ export default async function DisciplinesPage() {
   });
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/entrar");
-  const [{ data: subjects, error }, { data: topics }] = await Promise.all([
+  const [{ data: subjects, error }, { data: topics }, { data: paths }] = await Promise.all([
     supabase.from("subjects").select("id,slug,name,description,sort_order").order("sort_order"),
     supabase.from("topics").select("subject_id"),
+    supabase.from("learning_paths").select("subject_id,level_key").eq("status","published"),
   ]);
   if (error) throw new Error("Não foi possível carregar as disciplinas.");
   const counts = new Map<string, number>();
+  const levelCounts = new Map<string, number>();
+  (paths ?? []).forEach((path) => levelCounts.set(path.subject_id, (levelCounts.get(path.subject_id) ?? 0) + 1));
   (topics ?? []).forEach((topic) => counts.set(topic.subject_id, (counts.get(topic.subject_id) ?? 0) + 1));
   return (
     <main className="libraryPage">
@@ -43,11 +46,11 @@ export default async function DisciplinesPage() {
             <span className="disciplineNumber">{String(index + 1).padStart(2, "0")}</span>
             <h2>{subject.name}</h2>
             <p>{subject.description || "Conteúdos organizados para estudo e revisão."}</p>
-            <div className="disciplineFoot"><span>{counts.get(subject.id) ?? 0} tópicos estruturados</span><span aria-hidden="true">↗</span></div>
+            <div className="disciplineFoot"><span>{levelCounts.get(subject.id) ?? 0}/3 níveis · {counts.get(subject.id) ?? 0} tópicos</span><span aria-hidden="true">↗</span></div>
           </Link>
         ))}
       </section>
-      <p className="libraryDisclaimer">A estrutura de tópicos é um roteiro de organização. As aulas, questões e referências serão disponibilizadas separadamente após revisão jurídica e indicação das fontes.</p>
+      <p className="libraryDisclaimer">A trilha apresenta a sequência curricular por níveis. Aulas, questões e referências aparecem separadamente conforme publicação e revisão das fontes.</p>
     </main>
   );
 }
