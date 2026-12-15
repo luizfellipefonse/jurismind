@@ -74,7 +74,7 @@ export default function CentralJuridicaPage() {
         <p>Um ponto de partida para consultar legislação, jurisprudência, notícias institucionais e ferramentas da prática jurídica diretamente nas fontes oficiais.</p>
         <div className="libraryMeta"><strong>4</strong><span>áreas de pesquisa · fontes institucionais</span></div>
       </section>
-      <section className="legalHubGrid">
+      <section className="legalToolsGrid"><Link href="/legislacao"><small>CONSULTA POR ARTIGO</small><h2>Central de legislação</h2><p>Pesquise dispositivos indexados, consulte a redação oficial e acompanhe alterações cadastradas.</p><span>Pesquisar legislação ↗</span></Link><Link href="/jurisprudencia"><small>TESES E PRECEDENTES</small><h2>Central de jurisprudência</h2><p>Consulte fichas com questão jurídica, tese, contexto, resultado e situação do precedente.</p><span>Pesquisar jurisprudência ↗</span></Link></section>\n      <section className="legalHubGrid">
         {groups.map((group) => (
           <article className="legalHubCard" key={group.eyebrow}>
             <small>{group.eyebrow}</small>
