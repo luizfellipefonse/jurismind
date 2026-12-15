@@ -145,3 +145,14 @@ create index if not exists flashcard_progress_due_idx on public.flashcard_progre
 create index if not exists flashcard_progress_flashcard_id_idx on public.flashcard_progress(flashcard_id);
 create index if not exists subscriptions_user_status_idx on public.subscriptions(user_id,status);
 create index if not exists subscriptions_plan_id_idx on public.subscriptions(plan_id);
+
+
+-- AI request accounting and per-user rate limiting.
+create table if not exists public.ai_usage(id uuid primary key default gen_random_uuid(),user_id uuid not null references public.profiles(id) on delete cascade,requested_at timestamptz not null default now());
+alter table public.ai_usage enable row level security;
+drop policy if exists "Users read own AI usage" on public.ai_usage;
+create policy "Users read own AI usage" on public.ai_usage for select to authenticated using((select auth.uid())=user_id);
+drop policy if exists "Users create own AI usage" on public.ai_usage;
+create policy "Users create own AI usage" on public.ai_usage for insert to authenticated with check((select auth.uid())=user_id);
+grant select,insert on public.ai_usage to authenticated;
+create index if not exists ai_usage_user_date_idx on public.ai_usage(user_id,requested_at desc);
