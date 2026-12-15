@@ -19,3 +19,15 @@
 @media(max-width:760px){.contentCards{grid-template-columns:1fr}.performanceGrid{grid-template-columns:repeat(2,1fr)}.moduleGrid{grid-template-columns:repeat(2,1fr)}.adminItem{align-items:flex-start;flex-direction:column}.examTimer{top:72px}.dashGrid{grid-template-columns:repeat(2,1fr)}}
 \n.studyTracker{max-width:1120px;margin:25px auto;padding:20px 24px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px}.studyTracker small{display:block;font-size:9px;letter-spacing:1.5px;color:var(--wine);font-weight:700}.studyTracker strong{display:block;font:500 32px var(--serif)}.studyTracker p{margin:0;color:#777;font-size:11px}.studyTracker button{white-space:nowrap}@media(max-width:600px){.studyTracker{align-items:flex-start;flex-direction:column}}
 .reviewDetails{flex:1;min-width:0}.reviewDetails summary{cursor:pointer;font:500 18px/1.35 var(--serif);color:var(--ink)}.reviewDetails summary small{display:block;font:10px var(--sans);color:#777;margin-top:5px}.reviewDetails p,.reviewDetails li{font-size:12px;line-height:1.6;color:#514d49}.reviewDetails a{color:var(--wine);font-size:11px;text-decoration:underline}.reviewDetails ol{padding-left:22px}.reviewBody{max-height:260px;overflow:auto;white-space:pre-wrap;background:#f6f4f1;padding:12px;font-size:11px;line-height:1.6}.reviewDetails code{font-size:10px;overflow-wrap:anywhere}
+
+.libraryFilters{display:grid;grid-template-columns:minmax(220px,1fr) 220px auto;gap:10px;margin:0 0 22px;grid-column:1/-1}
+.libraryFilters input,.libraryFilters select{width:100%;border:1px solid var(--line);padding:13px 14px;background:#fff;color:var(--ink);font:12px var(--sans)}
+.libraryResourceGrid{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.libraryResourceGrid article{display:flex;flex-direction:column;align-items:flex-start;gap:12px;background:#fff;border:1px solid var(--line);padding:24px;min-height:230px}
+.libraryResourceGrid article small{font-size:9px;letter-spacing:1px;color:var(--wine);font-weight:700;text-transform:uppercase}
+.libraryResourceGrid article h2{font:500 25px/1.15 var(--serif);margin:0}
+.libraryResourceGrid article p{font-size:12px;line-height:1.65;color:#777;margin:0}
+.libraryResourceGrid article span{font-size:10px;color:#777;margin-top:auto}
+.libraryResourceGrid article a{margin-top:4px}
+@media(max-width:850px){.libraryResourceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.libraryFilters{grid-template-columns:1fr}.libraryResourceGrid{grid-template-columns:1fr}}
