@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Option = string | { id?: string; text?: string; label?: string; value?: string };
 type Question = { id: string; statement: string; options: Option[]; topic?: { title: string } | null };
@@ -20,6 +20,7 @@ export default function MockExamRunner({ examId, duration, questions }: { examId
   const [current, setCurrent] = useState(0);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [started] = useState(() => new Date().toISOString());
+  const timeoutSubmitted = useRef(false);
   const answered = Object.keys(answers).filter((id) => questions.some((q) => q.id === id)).length;
   const unanswered = Math.max(0, questions.length - answered);
 
@@ -51,7 +52,10 @@ export default function MockExamRunner({ examId, duration, questions }: { examId
   }
 
   useEffect(() => {
-    if (seconds === 0 && !done && !busy) void submit();
+    if (seconds === 0 && !done && !busy && !timeoutSubmitted.current) {
+      timeoutSubmitted.current = true;
+      void submit();
+    }
   }, [seconds, done, busy]);
 
   if (!questions.length) return <section className="quizEmpty"><h2>Este simulado está sem questões.</h2></section>;
