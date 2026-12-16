@@ -26,7 +26,7 @@ test.describe("JURISMIND — smoke e segurança", () => {
   });
 
   test("rotas privadas redirecionam visitante sem sessão", async ({ page }) => {
-    for (const path of ["/painel", "/desempenho", "/assinatura", "/admin/central-juridica"]) {
+    for (const path of ["/painel", "/desempenho", "/assinatura", "/admin/central-juridica", "/admin/qualidade"]) {
       await page.goto(base + path);
       await expect(page).toHaveURL(/\/entrar/);
     }
