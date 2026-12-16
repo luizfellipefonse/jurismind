@@ -27,7 +27,7 @@ export default async function AdminQualityPage() {
   ] = await Promise.all([
     s.from("subjects").select("id,name,slug").order("sort_order"),
     s.from("topics").select("subject_id"),
-    s.from("questions").select("subject_id,status,correct_answer,explanation,legal_basis,source_url,difficulty"),
+    s.from("questions").select("subject_id,topic_id,status,correct_answer,explanation,legal_basis,source_url,difficulty"),
     s.from("lessons").select("subject_id,status,content_md,source_title,source_url,summary"),
     s.from("flashcards").select("subject_id,status,front,back,source_title,source_url"),
     s.from("mock_exams").select("subject_id,status"),
@@ -64,7 +64,7 @@ export default async function AdminQualityPage() {
   const audit = {
     questionFlags: publishedQuestions.filter(x =>
       !x.correct_answer || !x.explanation?.trim() || !x.legal_basis?.trim() ||
-      !x.source_url?.startsWith("https://") || !x.difficulty
+      !x.source_url?.startsWith("https://") || !x.difficulty || !x.topic_id
     ).length,
     lessonFlags: publishedLessons.filter(x =>
       !x.content_md?.trim() || x.content_md.trim().length < 300 ||
@@ -118,7 +118,7 @@ export default async function AdminQualityPage() {
         <h2>Itens que precisam de conferência complementar.</h2>
         <p>Esta verificação identifica campos editoriais ausentes ou incompletos. Ela não confirma, por si só, a correção jurídica de uma tese, gabarito ou interpretação.</p>
         <div className="performanceGrid">
-          <article><small>QUESTÕES COM CAMPOS PENDENTES</small><strong>{audit.questionFlags}</strong></article>
+          <article><small>QUESTÕES COM PENDÊNCIAS EDITORIAIS</small><strong>{audit.questionFlags}</strong></article>
           <article><small>AULAS COM CAMPOS PENDENTES</small><strong>{audit.lessonFlags}</strong></article>
           <article><small>FICHAS DE JURISPRUDÊNCIA</small><strong>{audit.jurisprudenceFlags}</strong></article>
           <article><small>ALTERAÇÕES LEGISLATIVAS</small><strong>{audit.amendmentFlags}</strong></article>
