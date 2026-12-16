@@ -21,13 +21,19 @@ export default async function AdminQualityPage() {
     { data: lessons },
     { data: flashcards },
     { data: exams },
+    { data: jurisprudence },
+    { data: amendments },
+    { data: legalArticles },
   ] = await Promise.all([
     s.from("subjects").select("id,name,slug").order("sort_order"),
     s.from("topics").select("subject_id"),
-    s.from("questions").select("subject_id,status"),
-    s.from("lessons").select("subject_id,status"),
-    s.from("flashcards").select("subject_id,status"),
+    s.from("questions").select("subject_id,status,correct_answer,explanation,legal_basis,source_url,difficulty"),
+    s.from("lessons").select("subject_id,status,content_md,source_title,source_url,summary"),
+    s.from("flashcards").select("subject_id,status,front,back,source_title,source_url"),
     s.from("mock_exams").select("subject_id,status"),
+    s.from("jurisprudence_cases").select("status,rapporteur,panel,votes_summary,majority_reasoning,binding_effect,subsequent_developments,official_url"),
+    s.from("legal_amendments").select("status,previous_text,current_text,change_type,amendment_act_url,official_url"),
+    s.from("legal_articles").select("status,article_ref,heading,summary,official_url"),
   ]);
 
   const count = (rows: ContentRow[] | null, id: string, status?: string) =>
@@ -53,6 +59,31 @@ export default async function AdminQualityPage() {
   });
 
   const average = rows.length ? Math.round(rows.reduce((sum, row) => sum + row.score, 0) / rows.length) : 0;
+  const publishedQuestions = (questions ?? []).filter(x => x.status === "published");
+  const publishedLessons = (lessons ?? []).filter(x => x.status === "published");
+  const audit = {
+    questionFlags: publishedQuestions.filter(x =>
+      !x.correct_answer || !x.explanation?.trim() || !x.legal_basis?.trim() ||
+      !x.source_url?.startsWith("https://") || !x.difficulty
+    ).length,
+    lessonFlags: publishedLessons.filter(x =>
+      !x.content_md?.trim() || x.content_md.trim().length < 300 ||
+      !x.summary?.trim() || !x.source_title?.trim() || !x.source_url?.startsWith("https://")
+    ).length,
+    jurisprudenceFlags: (jurisprudence ?? []).filter(x => x.status === "published" && (
+      !x.rapporteur?.trim() || !x.panel?.trim() || !x.votes_summary?.trim() ||
+      !x.majority_reasoning?.trim() || !x.binding_effect?.trim() ||
+      !x.subsequent_developments?.trim() || !x.official_url?.startsWith("https://")
+    )).length,
+    amendmentFlags: (amendments ?? []).filter(x => x.status === "published" && (
+      !x.previous_text?.trim() || !x.current_text?.trim() || !x.change_type?.trim() ||
+      !x.amendment_act_url?.startsWith("https://") || !x.official_url?.startsWith("https://")
+    )).length,
+    legalArticleFlags: (legalArticles ?? []).filter(x => x.status === "published" && (
+      !x.article_ref?.trim() || !x.heading?.trim() || !x.summary?.trim() ||
+      !x.official_url?.startsWith("https://")
+    )).length,
+  };
   const totals = {
     questions: (questions ?? []).filter(x => x.status === "published").length,
     questionDrafts: (questions ?? []).filter(x => x.status === "draft").length,
@@ -81,6 +112,19 @@ export default async function AdminQualityPage() {
         <article><small>FLASHCARDS PUBLICADOS</small><strong>{totals.flashcards}</strong></article>
         <article><small>SIMULADOS PUBLICADOS</small><strong>{totals.exams}</strong></article>
         <article><small>ITENS EM RASCUNHO</small><strong>{totals.questionDrafts + totals.lessonDrafts}</strong></article>
+      </section>
+      <section className="performanceRecommendation">
+        <p className="eyebrow">AUDITORIA AUTOMÁTICA DE CONTEÚDO</p>
+        <h2>Itens que precisam de conferência complementar.</h2>
+        <p>Esta verificação identifica campos editoriais ausentes ou incompletos. Ela não confirma, por si só, a correção jurídica de uma tese, gabarito ou interpretação.</p>
+        <div className="performanceGrid">
+          <article><small>QUESTÕES COM CAMPOS PENDENTES</small><strong>{audit.questionFlags}</strong></article>
+          <article><small>AULAS COM CAMPOS PENDENTES</small><strong>{audit.lessonFlags}</strong></article>
+          <article><small>FICHAS DE JURISPRUDÊNCIA</small><strong>{audit.jurisprudenceFlags}</strong></article>
+          <article><small>ALTERAÇÕES LEGISLATIVAS</small><strong>{audit.amendmentFlags}</strong></article>
+          <article><small>ARTIGOS INDEXADOS</small><strong>{audit.legalArticleFlags}</strong></article>
+        </div>
+        <small>Jurisprudência: conferência de relator, órgão julgador, votos, fundamentação, efeito e desenvolvimentos posteriores. Alterações: conferência das redações anterior e atual, tipo e ato alterador. Campos que não se aplicam devem receber justificativa editorial, não informação inventada.</small>
       </section>
       <section className="performanceRecommendation">
         <p className="eyebrow">PRIORIDADES EDITORIAIS</p>
