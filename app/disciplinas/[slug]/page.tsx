@@ -22,13 +22,37 @@ export default async function DisciplineDetailPage({ params }: { params: Promise
   const { data: subject } = await supabase.from("subjects").select("id,name,description").eq("slug", slug).maybeSingle();
   if (!subject) notFound();
 
-  const [{ data: topics, error }, { count: questionCount }, { data: lessons, error: lessonsError }, { data: paths, error: pathsError }] = await Promise.all([
+  const [
+    { data: topics, error },
+    { count: questionCount },
+    { data: lessons, error: lessonsError },
+    { data: paths, error: pathsError },
+    { data: topicQuestions, error: topicQuestionsError },
+    { data: topicCards, error: topicCardsError },
+  ] = await Promise.all([
     supabase.from("topics").select("id,title,description,sort_order").eq("subject_id", subject.id).order("sort_order"),
     supabase.from("questions").select("*", { count: "exact", head: true }).eq("subject_id", subject.id).eq("status", "published"),
-    supabase.from("lessons").select("id,title,summary,estimated_minutes,topic:topics(title)").eq("subject_id", subject.id).eq("status", "published").order("created_at"),
+    supabase.from("lessons").select("id,title,summary,estimated_minutes,topic_id,topic:topics(title)").eq("subject_id", subject.id).eq("status", "published").order("created_at"),
     supabase.from("learning_paths").select("id,level_key,title,description,module_titles,learning_objectives,prerequisites,sequence").eq("subject_id", subject.id).eq("status", "published").order("sequence"),
+    supabase.from("questions").select("topic_id").eq("subject_id", subject.id).eq("status", "published"),
+    supabase.from("flashcards").select("topic_id").eq("subject_id", subject.id).eq("status", "published"),
   ]);
-  if (error || lessonsError || pathsError) throw new Error("Não foi possível carregar o roteiro de estudos.");
+  if (error || lessonsError || pathsError || topicQuestionsError || topicCardsError) {
+    throw new Error("Não foi possível carregar o roteiro de estudos.");
+  }
+
+  const lessonCounts = new Map<string, number>();
+  const questionCounts = new Map<string, number>();
+  const flashcardCounts = new Map<string, number>();
+  (lessons ?? []).forEach((lesson: any) => {
+    if (lesson.topic_id) lessonCounts.set(lesson.topic_id, (lessonCounts.get(lesson.topic_id) ?? 0) + 1);
+  });
+  (topicQuestions ?? []).forEach((question: any) => {
+    if (question.topic_id) questionCounts.set(question.topic_id, (questionCounts.get(question.topic_id) ?? 0) + 1);
+  });
+  (topicCards ?? []).forEach((card: any) => {
+    if (card.topic_id) flashcardCounts.set(card.topic_id, (flashcardCounts.get(card.topic_id) ?? 0) + 1);
+  });
 
   return (
     <main className="libraryPage">
@@ -74,13 +98,33 @@ export default async function DisciplineDetailPage({ params }: { params: Promise
         </section>
       )}
       <section className="topicList">
-        {(topics ?? []).length ? (topics ?? []).map((topic, index) => (
-          <article className="topicRow" key={topic.id}>
-            <span className="disciplineNumber">{String(index + 1).padStart(2, "0")}</span>
-            <div><h2>{topic.title}</h2><p>{topic.description}</p></div>
-            <span className="topicStatus">EM ORGANIZAÇÃO</span>
-          </article>
-        )) : <div className="emptyLibrary"><h2>Conteúdo em preparação.</h2><p>Esta disciplina já está cadastrada. O roteiro de tópicos será publicado após organização e revisão das referências jurídicas.</p></div>}
+        <div className="sectionHeading"><p className="eyebrow">MAPA DE CONTEÚDO</p><h2>Assuntos da disciplina</h2><p>Veja o que já está disponível em cada assunto e acesse diretamente o material publicado.</p></div>
+        {(topics ?? []).length ? (topics ?? []).map((topic, index) => {
+          const lessonCount = lessonCounts.get(topic.id) ?? 0;
+          const questionsForTopic = questionCounts.get(topic.id) ?? 0;
+          const cardsForTopic = flashcardCounts.get(topic.id) ?? 0;
+          const status = lessonCount > 0 ? "AULA DISPONÍVEL" : questionsForTopic > 0 ? "QUESTÕES DISPONÍVEIS" : cardsForTopic > 0 ? "FLASHCARDS DISPONÍVEIS" : "CONTEÚDO EM EXPANSÃO";
+          return (
+            <article className="topicRow" key={topic.id}>
+              <span className="disciplineNumber">{String(index + 1).padStart(2, "0")}</span>
+              <div>
+                <h2>{topic.title}</h2>
+                <p>{topic.description || "Assunto integrante da formação jurídica."}</p>
+                <small>{lessonCount} aula(s) · {questionsForTopic} questão(ões) · {cardsForTopic} flashcard(s)</small>
+              </div>
+              <div className="topicActions">
+                <span className="topicStatus">{status}</span>
+                {lessonCount > 0 ? (
+                  <Link className="textLink" href={"/aulas/" + (lessons ?? []).find((lesson: any) => lesson.topic_id === topic.id)?.id}>Estudar aula ↗</Link>
+                ) : questionsForTopic > 0 ? (
+                  <Link className="textLink" href={"/questoes/" + slug}>Resolver questões ↗</Link>
+                ) : cardsForTopic > 0 ? (
+                  <Link className="textLink" href={"/flashcards?disciplina=" + slug}>Revisar flashcards ↗</Link>
+                ) : null}
+              </div>
+            </article>
+          );
+        }) : <div className="emptyLibrary"><h2>Conteúdo em preparação.</h2><p>Esta disciplina já está cadastrada. O roteiro de tópicos será publicado após organização e revisão das referências jurídicas.</p></div>}
       </section>
       <p className="libraryDisclaimer">Este roteiro não substitui a legislação vigente, a doutrina ou a jurisprudência. O material didático será identificado por fonte, data de atualização e status de revisão.</p>
     </main>
