@@ -8,7 +8,7 @@ export default async function LegislacaoPage({searchParams}:{searchParams:Promis
  const s=await createSupabaseServer(),{data:{user}}=await s.auth.getUser(); if(!user)redirect("/entrar");
  const [{data:acts,error:actError},{data:articles,error:articleError}] = await Promise.all([
   s.from("legal_acts").select("id,title,short_title,act_type,act_number,act_year,authority,source_url,history_url,current_status,consolidated_as_of,source_checked_at").eq("status","published").order("title"),
-  s.from("legal_articles").select("id,act_id,article_ref,heading,summary,official_url,source_checked_at,amendments:legal_amendments(id,amendment_act,amendment_number,amendment_year,effective_date,change_description,official_url,source_checked_at)").eq("status","published").order("article_ref")
+  s.from("legal_articles").select("id,act_id,article_ref,heading,summary,official_url,source_checked_at,amendments:legal_amendments(id,amendment_act,amendment_number,amendment_year,effective_date,change_description,official_url,source_checked_at,previous_text,current_text,change_type,amendment_act_url,status)").eq("status","published").eq("amendments.status","published").order("article_ref")
  ]);
  if(actError||articleError) throw new Error("Não foi possível carregar a central de legislação.");
  const selectedActs=(acts||[]).filter((a:any)=>!diploma||a.id===diploma);
