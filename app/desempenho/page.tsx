@@ -44,7 +44,7 @@ export default async function PerformancePage() {
     const q: any = a.question;
     const subject = Array.isArray(q?.subject) ? q.subject[0] : q?.subject;
     const name = subject?.name || "Sem disciplina";
-    const slug = subject?.slug || "penal";
+    const slug = subject?.slug || "sem-disciplina";
     const v = groups.get(slug) || { name, slug, total: 0, correct: 0, latest: a.answered_at };
     v.total += 1;
     if (a.is_correct) v.correct += 1;
@@ -60,7 +60,12 @@ export default async function PerformancePage() {
     if (b.total < 3 && a.total >= 3) return 1;
     return a.total - b.total;
   });
-  const recommendation = bySubject[0];
+  // Só classificamos uma disciplina como ponto fraco depois de uma amostra mínima.
+  const reliableRecommendation = bySubject
+    .filter(v => v.total >= 3)
+    .sort((a, b) => (a.correct / a.total) - (b.correct / b.total))[0];
+  const recommendation = reliableRecommendation ?? bySubject[0];
+  const needsBaseline = Boolean(recommendation && recommendation.total < 3);
   const weekAttempts = recent.filter(a => a.answered_at >= since7d);
   const weekCorrect = weekAttempts.filter(a => a.is_correct).length;
   const weekAccuracy = weekAttempts.length ? Math.round(weekCorrect / weekAttempts.length * 100) : 0;
@@ -81,6 +86,7 @@ export default async function PerformancePage() {
         <article><small>ACERTOS</small><strong>{correct ?? 0}</strong></article>
         <article><small>APROVEITAMENTO GERAL</small><strong>{pct}%</strong></article>
         <article><small>ÚLTIMOS 7 DIAS</small><strong>{weekCount ?? 0}</strong></article>
+        <article><small>APROVEITAMENTO NA SEMANA</small><strong>{weekAccuracy}%</strong></article>
         <article><small>SIMULADOS CONCLUÍDOS</small><strong>{examCount ?? 0}</strong></article>
         <article><small>TEMPO REGISTRADO</small><strong>{Math.floor(seconds / 3600)}h {Math.floor(seconds % 3600 / 60)}m</strong></article>
       </section>
@@ -89,9 +95,13 @@ export default async function PerformancePage() {
         <p className="eyebrow">PRÓXIMA AÇÃO RECOMENDADA</p>
         {recommendation ? (
           <>
-            <h2>Reforce {recommendation.name}.</h2>
-            <p>{recommendation.total} respostas registradas · {Math.round(recommendation.correct / recommendation.total * 100)}% de aproveitamento nesta amostra. Priorize uma revisão do conteúdo-base e depois resolva uma nova bateria.</p>
-            <Link className="button primary" href={"/questoes/" + recommendation.slug}>Praticar {recommendation.name}</Link>
+            <h2>{needsBaseline ? "Construa sua base em " + recommendation.name + "." : "Reforce " + recommendation.name + "."}</h2>
+            <p>{needsBaseline
+              ? "Há poucas respostas registradas nesta disciplina (" + recommendation.total + "). Estude o conteúdo introdutório e responda a mais questões antes de tirar conclusões sobre seu domínio."
+              : recommendation.total + " respostas registradas · " + Math.round(recommendation.correct / recommendation.total * 100) + "% de aproveitamento nesta amostra. Priorize uma revisão do conteúdo-base e depois resolva uma nova bateria."}</p>
+            <Link className="button primary" href={recommendation.slug === "sem-disciplina" ? "/disciplinas" : "/questoes/" + recommendation.slug}>
+              {recommendation.slug === "sem-disciplina" ? "Escolher disciplina" : "Praticar " + recommendation.name}
+            </Link>
           </>
         ) : (
           <>
@@ -101,6 +111,7 @@ export default async function PerformancePage() {
           </>
         )}
         {attempts && attempts.length >= 1000 && <small>O detalhamento por disciplina considera as 1.000 tentativas mais recentes; os indicadores gerais usam a contagem total da conta.</small>}
+        {weekAttempts.length > 0 && <small>O aproveitamento semanal considera até as 1.000 tentativas mais recentes carregadas nesta página.</small>}
       </section>
 
       <section className="recentAttempts">
@@ -111,7 +122,7 @@ export default async function PerformancePage() {
             <article key={v.slug} className="subjectPerformance">
               <div className="subjectPerformanceHeader"><strong>{v.name}</strong><span>{v.correct}/{v.total} · {accuracy}%</span></div>
               <div className="performanceMeter" role="img" aria-label={accuracy + "% de aproveitamento"}><span style={{ width: accuracy + "%" }} /></div>
-              <Link className="textLink" href={"/questoes/" + v.slug}>Praticar disciplina →</Link>
+              {v.slug !== "sem-disciplina" && <Link className="textLink" href={"/questoes/" + v.slug}>Praticar disciplina →</Link>}
             </article>
           );
         }) : <p>Responda questões para formar seu histórico por disciplina.</p>}
