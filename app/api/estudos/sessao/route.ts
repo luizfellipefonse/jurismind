@@ -16,7 +16,6 @@ export async function POST(req: Request) {
       ? body.subjectId.trim()
       : null;
 
-    // Evita criar várias sessões abertas quando o navegador reenvia a mesma ação.
     const { data: activeSession, error: activeError } = await supabase
       .from("study_sessions")
       .select("id,started_at")
@@ -43,7 +42,20 @@ export async function POST(req: Request) {
       .select("id,started_at")
       .single();
 
-    if (error) return NextResponse.json({ error: "Não foi possível iniciar a sessão." }, { status: 400 });
+    if (error?.code === "23505") {
+      const { data: concurrentSession } = await supabase
+        .from("study_sessions")
+        .select("id,started_at")
+        .eq("user_id", user.id)
+        .is("ended_at", null)
+        .order("started_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (concurrentSession) {
+        return NextResponse.json({ id: concurrentSession.id, startedAt: concurrentSession.started_at, resumed: true });
+      }
+    }
+    if (error || !data) return NextResponse.json({ error: "Não foi possível iniciar a sessão." }, { status: 400 });
     return NextResponse.json({ id: data.id, startedAt: data.started_at, resumed: false });
   }
 
@@ -53,7 +65,6 @@ export async function POST(req: Request) {
       ? Math.max(0, Math.min(43200, Math.round(parsedDuration)))
       : 0;
 
-    // Uma sessão só pode ser encerrada uma vez e somente pelo próprio titular.
     const { data, error } = await supabase
       .from("study_sessions")
       .update({
