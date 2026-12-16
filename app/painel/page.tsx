@@ -12,7 +12,7 @@ export default async function DashboardPage() {
 
   const [
     { data: profile }, { count: subjects }, { count: topics }, { count: questions },
-    { count: lessons }, { count: exams }, { count: cards },
+    { count: lessons }, { count: exams }, { count: cards }, { count: attempts }, { count: correctAttempts },
   ] = await Promise.all([
     s.from("profiles").select("full_name,learning_goal,role").eq("id", user.id).maybeSingle(),
     s.from("subjects").select("*", { count: "exact", head: true }),
@@ -21,7 +21,11 @@ export default async function DashboardPage() {
     s.from("lessons").select("*", { count: "exact", head: true }).eq("status", "published"),
     s.from("mock_exams").select("*", { count: "exact", head: true }).eq("status", "published"),
     s.from("flashcards").select("*", { count: "exact", head: true }).eq("status", "published"),
+    s.from("question_attempts").select("*", { count: "exact", head: true }).eq("user_id", user.id),
+    s.from("question_attempts").select("*", { count: "exact", head: true }).eq("user_id", user.id).eq("is_correct", true),
   ]);
+
+  const accuracy = attempts ? Math.round(((correctAttempts ?? 0) / attempts) * 100) : 0;
 
   const links = [
     ["/central-juridica", "Central jurídica", "Legislação, jurisprudência, notícias e prática"],
@@ -58,6 +62,11 @@ export default async function DashboardPage() {
           <article><small>SIMULADOS</small><h2>{exams ?? 0}</h2><p>Provas disponíveis.</p></article>
           <article><small>FLASHCARDS</small><h2>{cards ?? 0}</h2><p>Cartões publicados.</p></article>
         </div>
+        <section className="studentProgressOverview" aria-label="Seu progresso">
+          <div><small>SUA EVOLUÇÃO</small><strong>{attempts ?? 0}</strong><span>questões respondidas</span></div>
+          <div><small>APROVEITAMENTO</small><strong>{accuracy}%</strong><span>{correctAttempts ?? 0} acertos registrados</span></div>
+          <div><small>PRÓXIMO PASSO</small><strong>{attempts ? "Continue" : "Comece"}</strong><span>{attempts ? "Pratique questões da disciplina com menor aproveitamento." : "Resolva sua primeira bateria de questões."}</span></div>
+        </section>
         <StudySessionTracker />
         <section className="dashboardModules">
           <p className="eyebrow">AMBIENTE DE APRENDIZAGEM</p>
@@ -68,7 +77,7 @@ export default async function DashboardPage() {
             ))}
           </div>
         </section>
-        <p className="pendingNote">Os indicadores refletem dados reais. Conteúdos em rascunho não aparecem para estudantes.</p>
+        <p className="pendingNote">Os indicadores refletem dados reais da sua conta. O aproveitamento considera todas as tentativas registradas; conteúdos em rascunho não aparecem para estudantes.</p>
       </section>
     </main>
   );
