@@ -154,3 +154,24 @@
 .paymentUnavailable p{margin:4px 0 0;color:#777;font-size:12px}
 @media(max-width:760px){.paymentHeading{align-items:flex-start;flex-direction:column}.paymentSecure{white-space:normal}.paymentLayout{grid-template-columns:1fr}.paymentSummary h3{margin-top:30px}.paymentSummaryFoot{padding-top:25px}.paymentMain{padding:25px 20px}}
 @media(max-width:480px){.paymentSection{padding-left:16px;padding-right:16px}.paymentSummary{padding:25px}.paymentHeading h2{font-size:36px}.paymentStep{grid-template-columns:28px minmax(0,1fr);gap:10px}.paymentStepNumber{width:27px;height:27px}.pixKeyRow{align-items:stretch;flex-direction:column}.copyPixButton{align-self:flex-start}.paymentSubmit{font-size:9px;padding:14px}}
+
+
+/* Simulados: navegação, progresso e revisão de entrega */
+.examProgress{display:grid;gap:10px;margin:18px 0 22px;padding:16px 18px;border:1px solid #e5e1dd;border-radius:14px;background:#fff}
+.examProgress>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.examProgress span,.examProgress>div:first-child>span{font-size:.72rem;letter-spacing:.09em;color:#777;font-weight:700}
+.examProgress strong{font-size:.9rem;color:#363636}
+.examProgressTrack{height:8px;overflow:hidden;border-radius:99px;background:#eee9e5}
+.examProgressTrack span{display:block;height:100%;border-radius:inherit;background:#741414;transition:width .2s ease}
+.examQuestionNav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
+.examQuestionNavItem{width:38px;height:38px;border:1px solid #ddd5d0;border-radius:10px;background:#fff;color:#4a4542;font-weight:700;cursor:pointer}
+.examQuestionNavItem.answered{background:#f5eaea;border-color:#c9a5a5;color:#741414}
+.examQuestionNavItem.active{outline:2px solid #741414;outline-offset:2px}
+.examControls{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0}
+.examSubmitReview{margin:22px 0;padding:20px;border:1px solid #d8c8c8;border-radius:14px;background:#faf7f6}
+.examSubmitReview h3{margin:0 0 8px;color:#363636}
+.examSubmitReview p{line-height:1.6;color:#5d5753}
+.examResult{display:grid;justify-items:center;gap:10px;text-align:center}
+.examResultScore{font-size:3rem;line-height:1;color:#741414}
+.examResult .textLink{margin-top:8px}
+@media(max-width:640px){.examProgress{padding:13px}.examQuestionNav{gap:7px}.examQuestionNavItem{width:35px;height:35px}.examControls .button{flex:1;min-width:130px}}
