@@ -17,7 +17,7 @@ test.describe("JURISMIND — smoke e segurança", () => {
     await expect(page.getByRole("heading", { name: /crie sua conta/i })).toBeVisible();
     await expect(page.getByLabel(/nome completo/i)).toBeVisible();
     await expect(page.getByLabel(/e-mail/i)).toBeVisible();
-    await expect(page.getByLabel(/senha/i)).toHaveAttribute("minLength", "12");
+    await expect(page.getByLabel(/senha/i)).toHaveAttribute("minlength", "12");
 
     await page.goto(base + "/entrar");
     await expect(page.getByRole("heading", { name: /bem-vindo de volta/i })).toBeVisible();
