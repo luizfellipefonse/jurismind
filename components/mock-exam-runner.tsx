@@ -1,2 +1,126 @@
-"use client";import {useEffect,useState} from "react";type Q={id:string;statement:string;options:(string|{id?:string;text?:string;label?:string;value?:string})[];topic?:{title:string}|null};
-export default function MockExamRunner({examId,duration,questions}:{examId:string;duration:number;questions:Q[]}){const [answers,setAnswers]=useState<Record<string,string>>({}),[seconds,setSeconds]=useState(duration*60),[done,setDone]=useState(false),[result,setResult]=useState<any>(null),[busy,setBusy]=useState(false),[started]=useState(new Date().toISOString());useEffect(()=>{if(done)return;const t=setInterval(()=>setSeconds(v=>{if(v<=1){clearInterval(t);return 0;}return v-1;}),1000);return()=>clearInterval(t);},[done]);useEffect(()=>{if(seconds===0&&!done)submit();},[seconds]);async function submit(){if(done||busy)return;setBusy(true);try{const r=await fetch("/api/simulados/finalizar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({examId,answers,startedAt:started,durationSeconds:duration*60-seconds})}),d=await r.json();if(!r.ok)throw new Error(d.error);setResult(d);setDone(true);}catch(e){alert(e instanceof Error?e.message:"Não foi possível finalizar.");}finally{setBusy(false);}}if(!questions.length)return <section className="quizEmpty"><h2>Este simulado está sem questões.</h2></section>;return <section className="examRunner"><div className="examTimer">TEMPO RESTANTE <strong>{Math.floor(seconds/60).toString().padStart(2,"0")}:{(seconds%60).toString().padStart(2,"0")}</strong></div>{done?<div className="quizEmpty"><h2>Simulado concluído.</h2><p>Você acertou {result?.correctCount} de {result?.totalQuestions} questões ({result?.percentage}%).</p><p>O resultado foi registrado no seu histórico.</p></div>:<>{questions.map((q,i)=><article className="examQuestion" key={q.id}><small>QUESTÃO {i+1} · {q.topic?.title||"DIREITO"}</small><h2>{q.statement}</h2><div className="quizOptions">{(q.options||[]).map((o:any,j)=>{const id=typeof o==="string"?String.fromCharCode(65+j):String(o.id||o.value||String.fromCharCode(65+j)),label=typeof o==="string"?o:o.text||o.label||o.value;return <button key={id} className={"quizOption "+(answers[q.id]===id?"selected":"")} onClick={()=>setAnswers(v=>({...v,[q.id]:id}))}><b>{id}</b><span>{label}</span></button>;})}</div></article>)}<button className="button primary" disabled={busy} onClick={submit}>{busy?"Finalizando...":"Entregar simulado"}</button></>}</section>}
+"use client";
+
+import { useEffect, useState } from "react";
+
+type Option = string | { id?: string; text?: string; label?: string; value?: string };
+type Question = { id: string; statement: string; options: Option[]; topic?: { title: string } | null };
+
+function optionParts(option: Option, index: number) {
+  const fallback = String.fromCharCode(65 + index);
+  if (typeof option === "string") return { id: fallback, label: option };
+  return { id: String(option.id || option.value || fallback), label: option.text || option.label || option.value || "" };
+}
+
+export default function MockExamRunner({ examId, duration, questions }: { examId: string; duration: number; questions: Question[] }) {
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [seconds, setSeconds] = useState(duration * 60);
+  const [done, setDone] = useState(false);
+  const [result, setResult] = useState<any>(null);
+  const [busy, setBusy] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [started] = useState(() => new Date().toISOString());
+  const answered = Object.keys(answers).filter((id) => questions.some((q) => q.id === id)).length;
+  const unanswered = Math.max(0, questions.length - answered);
+
+  useEffect(() => {
+    if (done) return;
+    const timer = setInterval(() => setSeconds((value) => Math.max(0, value - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [done]);
+
+  async function submit() {
+    if (done || busy) return;
+    setBusy(true);
+    setConfirmSubmit(false);
+    try {
+      const response = await fetch("/api/simulados/finalizar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ examId, answers, startedAt: started, durationSeconds: duration * 60 - seconds }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Não foi possível finalizar o simulado.");
+      setResult(data);
+      setDone(true);
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Não foi possível finalizar.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    if (seconds === 0 && !done && !busy) void submit();
+  }, [seconds, done, busy]);
+
+  if (!questions.length) return <section className="quizEmpty"><h2>Este simulado está sem questões.</h2></section>;
+
+  if (done) return (
+    <section className="quizEmpty examResult">
+      <p className="eyebrow">RESULTADO DO SIMULADO</p>
+      <h2>Simulado concluído.</h2>
+      <strong className="examResultScore">{result?.percentage ?? 0}%</strong>
+      <p>Você acertou {result?.correctCount ?? 0} de {result?.totalQuestions ?? questions.length} questões.</p>
+      <p>Seu resultado foi registrado no histórico de desempenho.</p>
+      <a className="textLink" href="/desempenho">Ver meu desempenho →</a>
+    </section>
+  );
+
+  const question = questions[current];
+  const remaining = Math.max(0, seconds);
+  const minutes = Math.floor(remaining / 60).toString().padStart(2, "0");
+  const secs = (remaining % 60).toString().padStart(2, "0");
+
+  return (
+    <section className="examRunner">
+      <div className="examProgress">
+        <div><span>PROGRESSO</span><strong>{answered} de {questions.length} respondidas</strong></div>
+        <div className="examProgressTrack" role="progressbar" aria-valuenow={answered} aria-valuemin={0} aria-valuemax={questions.length}>
+          <span style={{ width: `${(answered / questions.length) * 100}%` }} />
+        </div>
+      </div>
+      <div className="examTimer">TEMPO RESTANTE <strong>{minutes}:{secs}</strong></div>
+      <nav className="examQuestionNav" aria-label="Navegação pelas questões">
+        {questions.map((item, index) => (
+          <button key={item.id} type="button" aria-label={`Ir para questão ${index + 1}`} aria-current={current === index ? "step" : undefined}
+            className={`examQuestionNavItem ${current === index ? "active" : ""} ${answers[item.id] ? "answered" : ""}`}
+            onClick={() => setCurrent(index)}>{index + 1}</button>
+        ))}
+      </nav>
+      <article className="examQuestion" key={question.id}>
+        <small>QUESTÃO {current + 1} DE {questions.length} · {question.topic?.title || "DIREITO"}</small>
+        <h2>{question.statement}</h2>
+        <div className="quizOptions">
+          {(question.options || []).map((option, index) => {
+            const { id, label } = optionParts(option, index);
+            return (
+              <button key={id} type="button" aria-pressed={answers[question.id] === id}
+                className={`quizOption ${answers[question.id] === id ? "selected" : ""}`}
+                onClick={() => setAnswers((previous) => ({ ...previous, [question.id]: id }))}>
+                <b>{id}</b><span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </article>
+      <div className="examControls">
+        <button className="button secondary" type="button" disabled={current === 0} onClick={() => setCurrent((value) => Math.max(0, value - 1))}>← Anterior</button>
+        {current < questions.length - 1
+          ? <button className="button primary" type="button" onClick={() => setCurrent((value) => Math.min(questions.length - 1, value + 1))}>Próxima questão →</button>
+          : <button className="button primary" type="button" onClick={() => setConfirmSubmit(true)}>Revisar e entregar</button>}
+      </div>
+      {confirmSubmit && (
+        <div className="examSubmitReview" role="alertdialog" aria-labelledby="exam-submit-title">
+          <h3 id="exam-submit-title">Entregar seu simulado?</h3>
+          <p>{unanswered ? `Você deixou ${unanswered} questão(ões) sem resposta. Elas serão contabilizadas como incorretas.` : "Todas as questões foram respondidas."}</p>
+          <div className="examControls">
+            <button className="button secondary" type="button" onClick={() => setConfirmSubmit(false)}>Continuar revisando</button>
+            <button className="button primary" type="button" disabled={busy} onClick={() => void submit()}>{busy ? "Finalizando..." : "Confirmar entrega"}</button>
+          </div>
+        </div>
+      )}
+      {seconds === 0 && <p role="status">Tempo encerrado. Finalizando suas respostas...</p>}
+    </section>
+  );
+}
