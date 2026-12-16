@@ -27,7 +27,7 @@ export default async function AdminQualityPage() {
   ] = await Promise.all([
     s.from("subjects").select("id,name,slug").order("sort_order"),
     s.from("topics").select("subject_id"),
-    s.from("questions").select("subject_id,topic_id,status,correct_answer,explanation,legal_basis,source_url,difficulty"),
+    s.from("questions").select("subject_id,topic_id,status,origin,correct_answer,explanation,legal_basis,source_url,difficulty"),
     s.from("lessons").select("subject_id,status,content_md,source_title,source_url,summary"),
     s.from("flashcards").select("subject_id,status,front,back,source_title,source_url"),
     s.from("mock_exams").select("subject_id,status"),
@@ -70,6 +70,12 @@ export default async function AdminQualityPage() {
       !x.content_md?.trim() || x.content_md.trim().length < 300 ||
       !x.summary?.trim() || !x.source_title?.trim() || !x.source_url?.startsWith("https://")
     ).length,
+    flashcardFlags: (flashcards ?? []).filter(x => x.status === "published" && (
+      !x.front?.trim() || !x.back?.trim() || !x.source_title?.trim() ||
+      !x.source_url?.startsWith("https://")
+    )).length,
+    officialQuestions: publishedQuestions.filter(x => x.origin === "official").length,
+    authorialQuestions: publishedQuestions.filter(x => x.origin === "authorial").length,
     jurisprudenceFlags: (jurisprudence ?? []).filter(x => x.status === "published" && (
       !x.rapporteur?.trim() || !x.panel?.trim() || !x.votes_summary?.trim() ||
       !x.majority_reasoning?.trim() || !x.binding_effect?.trim() ||
@@ -120,6 +126,9 @@ export default async function AdminQualityPage() {
         <div className="performanceGrid">
           <article><small>QUESTÕES COM PENDÊNCIAS EDITORIAIS</small><strong>{audit.questionFlags}</strong></article>
           <article><small>AULAS COM CAMPOS PENDENTES</small><strong>{audit.lessonFlags}</strong></article>
+          <article><small>FLASHCARDS COM CAMPOS PENDENTES</small><strong>{audit.flashcardFlags}</strong></article>
+          <article><small>QUESTÕES OFICIAIS</small><strong>{audit.officialQuestions}</strong></article>
+          <article><small>QUESTÕES AUTORAIS</small><strong>{audit.authorialQuestions}</strong></article>
           <article><small>FICHAS DE JURISPRUDÊNCIA</small><strong>{audit.jurisprudenceFlags}</strong></article>
           <article><small>ALTERAÇÕES LEGISLATIVAS</small><strong>{audit.amendmentFlags}</strong></article>
           <article><small>ARTIGOS INDEXADOS</small><strong>{audit.legalArticleFlags}</strong></article>
