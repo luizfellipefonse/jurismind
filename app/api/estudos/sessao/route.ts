@@ -1,2 +1,75 @@
-import {NextResponse} from "next/server";import {createSupabaseServer} from "@/lib/supabase/server";
-export async function POST(req:Request){const s=await createSupabaseServer(),{data:{user}}=await s.auth.getUser();if(!user)return NextResponse.json({error:"Faça login."},{status:401});const b=await req.json().catch(()=>null);if(b?.action==="start"){const subjectId=typeof b.subjectId==="string"&&b.subjectId?b.subjectId:null;const {data,error}=await s.from("study_sessions").insert({user_id:user.id,subject_id:subjectId,started_at:new Date().toISOString()}).select("id,started_at").single();if(error)return NextResponse.json({error:error.message},{status:400});return NextResponse.json({id:data.id,startedAt:data.started_at});}if(b?.action==="finish"&&typeof b.sessionId==="string"){const seconds=Math.max(0,Math.min(43200,Number(b.durationSeconds)||0)),{error}=await s.from("study_sessions").update({ended_at:new Date().toISOString(),duration_seconds:seconds}).eq("id",b.sessionId).eq("user_id",user.id);if(error)return NextResponse.json({error:error.message},{status:400});return NextResponse.json({ok:true});}return NextResponse.json({error:"Ação inválida."},{status:400});}
+import { NextResponse } from "next/server";
+import { createSupabaseServer } from "@/lib/supabase/server";
+
+export async function POST(req: Request) {
+  const supabase = await createSupabaseServer();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "Faça login." }, { status: 401 });
+
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Solicitação inválida." }, { status: 400 });
+  }
+
+  if (body.action === "start") {
+    const subjectId = typeof body.subjectId === "string" && body.subjectId.trim()
+      ? body.subjectId.trim()
+      : null;
+
+    // Evita criar várias sessões abertas quando o navegador reenvia a mesma ação.
+    const { data: activeSession, error: activeError } = await supabase
+      .from("study_sessions")
+      .select("id,started_at")
+      .eq("user_id", user.id)
+      .is("ended_at", null)
+      .order("started_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (activeError) {
+      return NextResponse.json({ error: "Não foi possível verificar sua sessão atual." }, { status: 500 });
+    }
+    if (activeSession) {
+      return NextResponse.json({ id: activeSession.id, startedAt: activeSession.started_at, resumed: true });
+    }
+
+    const { data, error } = await supabase
+      .from("study_sessions")
+      .insert({
+        user_id: user.id,
+        subject_id: subjectId,
+        started_at: new Date().toISOString(),
+      })
+      .select("id,started_at")
+      .single();
+
+    if (error) return NextResponse.json({ error: "Não foi possível iniciar a sessão." }, { status: 400 });
+    return NextResponse.json({ id: data.id, startedAt: data.started_at, resumed: false });
+  }
+
+  if (body.action === "finish" && typeof body.sessionId === "string") {
+    const parsedDuration = Number(body.durationSeconds);
+    const durationSeconds = Number.isFinite(parsedDuration)
+      ? Math.max(0, Math.min(43200, Math.round(parsedDuration)))
+      : 0;
+
+    // Uma sessão só pode ser encerrada uma vez e somente pelo próprio titular.
+    const { data, error } = await supabase
+      .from("study_sessions")
+      .update({
+        ended_at: new Date().toISOString(),
+        duration_seconds: durationSeconds,
+      })
+      .eq("id", body.sessionId)
+      .eq("user_id", user.id)
+      .is("ended_at", null)
+      .select("id")
+      .maybeSingle();
+
+    if (error) return NextResponse.json({ error: "Não foi possível finalizar a sessão." }, { status: 400 });
+    if (!data) return NextResponse.json({ error: "Sessão não encontrada ou já finalizada." }, { status: 404 });
+    return NextResponse.json({ ok: true });
+  }
+
+  return NextResponse.json({ error: "Ação inválida." }, { status: 400 });
+}
