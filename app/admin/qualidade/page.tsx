@@ -100,7 +100,7 @@ export default async function AdminQualityPage() {
     exams: (exams ?? []).filter(x => x.status === "published").length,
     examDrafts: (exams ?? []).filter(x => x.status === "draft").length,
   };
-  const gaps = rows.filter(x => x.lPublished === 0 || x.qPublished < 10 || x.fPublished < 10 || x.ePublished === 0);
+  const gaps = rows.filter(x => x.qPublished < 100 || x.lPublished < 8 || x.fPublished < 20 || x.ePublished < 2);
 
   return (
     <main className="libraryPage">
