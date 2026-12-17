@@ -45,17 +45,17 @@ export default async function AdminQualityPage() {
     const lPublished = count(lessons, subject.id, "published");
     const lDraft = count(lessons, subject.id, "draft");
     const fPublished = count(flashcards, subject.id, "published");
+    const fDraft = count(flashcards, subject.id, "draft");
     const tCount = count(topics, subject.id);
     const ePublished = count(exams, subject.id, "published");
-    // Indicador de cobertura editorial, não uma avaliação da correção jurídica.
+    const eDraft = count(exams, subject.id, "draft");
     const score = Math.round(
-      Math.min(1, qPublished / 20) * 30 +
-      Math.min(1, lPublished / 5) * 30 +
-      Math.min(1, fPublished / 15) * 15 +
-      Math.min(1, tCount / 5) * 10 +
-      Math.min(1, ePublished / 2) * 15
+      Math.min(1, qPublished / 100) * 35 +
+      Math.min(1, lPublished / 8) * 25 +
+      Math.min(1, fPublished / 20) * 20 +
+      Math.min(1, ePublished / 2) * 20
     );
-    return { ...subject, qPublished, qDraft, lPublished, lDraft, fPublished, tCount, ePublished, score };
+    return { ...subject, qPublished, qDraft, lPublished, lDraft, fPublished, fDraft, tCount, ePublished, eDraft, score };
   });
 
   const average = rows.length ? Math.round(rows.reduce((sum, row) => sum + row.score, 0) / rows.length) : 0;
@@ -96,7 +96,9 @@ export default async function AdminQualityPage() {
     lessons: (lessons ?? []).filter(x => x.status === "published").length,
     lessonDrafts: (lessons ?? []).filter(x => x.status === "draft").length,
     flashcards: (flashcards ?? []).filter(x => x.status === "published").length,
+    flashcardDrafts: (flashcards ?? []).filter(x => x.status === "draft").length,
     exams: (exams ?? []).filter(x => x.status === "published").length,
+    examDrafts: (exams ?? []).filter(x => x.status === "draft").length,
   };
   const gaps = rows.filter(x => x.lPublished === 0 || x.qPublished < 10 || x.fPublished < 10 || x.ePublished === 0);
 
@@ -117,7 +119,10 @@ export default async function AdminQualityPage() {
         <article><small>AULAS PUBLICADAS</small><strong>{totals.lessons}</strong></article>
         <article><small>FLASHCARDS PUBLICADOS</small><strong>{totals.flashcards}</strong></article>
         <article><small>SIMULADOS PUBLICADOS</small><strong>{totals.exams}</strong></article>
-        <article><small>ITENS EM RASCUNHO</small><strong>{totals.questionDrafts + totals.lessonDrafts}</strong></article>
+        <article><small>QUESTÕES EM RASCUNHO</small><strong>{totals.questionDrafts}</strong></article>
+        <article><small>AULAS EM RASCUNHO</small><strong>{totals.lessonDrafts}</strong></article>
+        <article><small>FLASHCARDS EM RASCUNHO</small><strong>{totals.flashcardDrafts}</strong></article>
+        <article><small>SIMULADOS EM RASCUNHO</small><strong>{totals.examDrafts}</strong></article>
       </section>
       <section className="performanceRecommendation">
         <p className="eyebrow">AUDITORIA AUTOMÁTICA DE CONTEÚDO</p>
@@ -137,9 +142,9 @@ export default async function AdminQualityPage() {
       </section>
       <section className="performanceRecommendation">
         <p className="eyebrow">PRIORIDADES EDITORIAIS</p>
-        <h2>{gaps.length} disciplinas precisam de expansão.</h2>
-        <p>O indicador considera quantidade de questões, aulas, flashcards, tópicos e simulados. Ele mede cobertura, não substitui revisão jurídica nem certifica a qualidade de cada item.</p>
-        <small>Meta editorial sugerida: pelo menos 20 questões, 5 aulas, 15 flashcards e 2 simulados por disciplina, todos revisados antes da publicação.</small>
+        <h2>{gaps.length} disciplinas ainda não atingiram as metas.</h2>
+        <p>O indicador acompanha as metas definidas: 100 questões, 8 aulas, 20 flashcards e 2 simulados por disciplina. Mede volume publicado e não substitui revisão jurídica.</p>
+        <small>Conteúdo em rascunho é exibido separadamente e não é contado como material disponível aos alunos.</small>
       </section>
       <section className="recentAttempts">
         <h2>Mapa de cobertura por disciplina</h2>
@@ -147,12 +152,12 @@ export default async function AdminQualityPage() {
           <article key={row.id} className="subjectPerformance">
             <div className="subjectPerformanceHeader">
               <strong>{row.name}</strong>
-              <span>{row.score}% de cobertura · {row.qPublished} questões · {row.lPublished} aulas · {row.fPublished} flashcards</span>
+              <span>{row.score}% de cobertura · {row.qPublished}/100 questões · {row.lPublished}/8 aulas · {row.fPublished}/20 flashcards · {row.ePublished}/2 simulados</span>
             </div>
             <div className="performanceMeter" role="img" aria-label={row.score + "% de cobertura editorial"}>
               <span style={{ width: row.score + "%" }} />
             </div>
-            <small>{row.tCount} tópicos · {row.ePublished} simulados · {row.qDraft + row.lDraft} itens em rascunho</small>
+            <small>{row.tCount} tópicos · rascunhos: {row.qDraft} questões, {row.lDraft} aulas, {row.fDraft} flashcards e {row.eDraft} simulados</small>
             <Link className="textLink" href={"/disciplinas/" + row.slug}>Abrir disciplina →</Link>
           </article>
         ))}
